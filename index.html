@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talevora — Stories, Chapters & Audio</title>
+  <style>
+    :root {
+      --bg1:#eef4ff; --bg2:#f8faff; --bg3:#fff7ed; --card:#fff; --soft:#f8fafc;
+      --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --brand:#2563eb;
+      --gold:#c2820a; --gold-bg:#fef3c7; --ok:#15803d; --ok-bg:#dcfce7;
+      --warn:#b45309; --warn-bg:#fef3c7; --bad:#b91c1c; --bad-bg:#fee2e2;
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body {
+      margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+      color:var(--ink); background:linear-gradient(180deg,var(--bg1),var(--bg2) 48%,var(--bg3));
+      background-attachment:fixed;
+    }
+    .hidden { display:none !important; }
+    .topbar {
+      position:sticky; top:0; z-index:30; background:rgba(255,255,255,.92);
+      backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+    }
+    .topbar-in, .shell, .bnav-in { max-width:800px; margin:0 auto; }
+    .topbar-in { padding:11px 16px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .brand { display:flex; align-items:center; gap:9px; cursor:pointer; }
+    .ta {
+      width:36px; height:36px; border-radius:10px; background:#111827; color:#fff;
+      display:grid; place-items:center; font-weight:800; font-size:15px;
+    }
+    .btitle { font-size:18px; font-weight:800; line-height:1.1; }
+    .bsub { font-size:11px; color:var(--muted); }
+    .pill {
+      display:inline-flex; align-items:center; gap:5px; padding:7px 12px; border-radius:999px;
+      font-size:12px; font-weight:700; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer;
+    }
+    .pill.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .pill.gold { background:var(--gold-bg); border-color:#fde68a; color:#78350f; }
+    .shell { padding:16px 16px 94px; }
+    .card {
+      background:var(--card); border:1px solid var(--line); border-radius:16px;
+      padding:16px; box-shadow:0 2px 10px rgba(15,23,42,.04); margin-bottom:13px;
+    }
+    h1,h2,h3,h4 { margin:0 0 6px; letter-spacing:-.015em; }
+    .muted { color:var(--muted); font-size:13px; line-height:1.5; }
+    .empty {
+      text-align:center; padding:32px 18px; border:1.5px dashed #cbd5e1;
+      border-radius:16px; background:rgba(255,255,255,.78);
+    }
+    label { display:block; font-size:12px; font-weight:600; color:#334155; margin-bottom:5px; }
+    input, select, textarea {
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid #cbd5e1;
+      background:#fff; color:var(--ink); font:inherit; font-size:14px; outline:none;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--brand); }
+    textarea { min-height:115px; resize:vertical; }
+    .field { margin-bottom:11px; }
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px;
+      padding:10px 14px; border-radius:10px; border:1px solid var(--line);
+      background:#fff; color:var(--ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+    }
+    .btn-primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .btn-dark { background:#111827; border-color:#111827; color:#fff; }
+    .btn-gold { background:#d97706; border-color:#d97706; color:#fff; }
+    .btn-ok { background:var(--ok); border-color:var(--ok); color:#fff; }
+    .btn-bad { background:var(--bad); border-color:var(--bad); color:#fff; }
+    .btn-sm { padding:6px 10px; font-size:12px; border-radius:8px; }
+    .btn-block { width:100%; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .g2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    @media(max-width:560px){ .g2{ grid-template-columns:1fr; } }
+    .badge { display:inline-flex; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+    .b-free { background:var(--ok-bg); color:var(--ok); }
+    .b-lock { background:var(--gold-bg); color:#92400e; }
+    .b-warn { background:var(--warn-bg); color:var(--warn); }
+    .b-bad  { background:var(--bad-bg); color:var(--bad); }
+    .b-info { background:#eff6ff; color:var(--brand); }
+    .chips { display:flex; flex-wrap:wrap; gap:7px; }
+    .chip {
+      padding:6px 11px; border-radius:999px; border:1px solid #cbd5e1;
+      background:#fff; font-size:12px; font-weight:600; cursor:pointer;
+    }
+    .chip.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .backdrop {
+      position:fixed; inset:0; z-index:60; padding:16px; overflow-y:auto;
+      background:linear-gradient(180deg,rgba(224,236,255,.95),rgba(248,250,255,.97) 52%,rgba(255,241,224,.96));
+      backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center;
+    }
+    .modal {
+      width:100%; max-width:410px; background:#fff; border:1px solid var(--line);
+      border-radius:22px; padding:24px 20px; box-shadow:0 12px 32px rgba(15,23,42,.1); position:relative;
+    }
+    .xbtn {
+      position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:999px;
+      border:1px solid var(--line); background:var(--soft); font-weight:700; cursor:pointer;
+    }
+    .add-grid { display:grid; grid-template-columns:135px 1fr; gap:12px; }
+    @media(max-width:560px){ .add-grid{ grid-template-columns:1fr; } }
+    .cdrop {
+      aspect-ratio:3/4; border:1.5px dashed #94a3b8; border-radius:12px; background:var(--soft);
+      display:grid; place-items:center; text-align:center; padding:8px; cursor:pointer; position:relative; overflow:hidden;
+    }
+    .cdrop img, .cthumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .clist { display:flex; flex-direction:column; gap:8px; }
+    .crow { display:flex; align-items:center; gap:10px; padding:9px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .cthumb {
+      width:50px; height:66px; border-radius:9px; background:#e2e8f0; position:relative;
+      overflow:hidden; flex-shrink:0; display:flex; align-items:flex-start;
+    }
+    .cnum {
+      position:relative; z-index:2; margin:3px; padding:2px 5px; border-radius:5px;
+      background:rgba(15,23,42,.8); color:#fff; font-size:10px; font-weight:800;
+    }
+    .prose { font-family:Georgia,serif; font-size:16.5px; line-height:1.8; white-space:pre-wrap; }
+    .bnav {
+      position:fixed; bottom:0; left:0; right:0; z-index:40;
+      background:rgba(255,255,255,.96); border-top:1px solid var(--line);
+    }
+    .bnav-in { display:grid; grid-template-columns:repeat(5,1fr); padding:6px 4px 8px; }
+    .nbtn {
+      background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:2px;
+      padding:4px; color:var(--muted); font:inherit; font-size:11px; font-weight:600; cursor:pointer;
+    }
+    .nbtn svg { width:20px; height:20px; stroke-width:1.9; }
+    .nbtn.active { color:var(--gold); font-weight:700; }
+    .nbtn.active svg { stroke:var(--gold); stroke-width:2.3; }
+    .toast {
+      position:fixed; bottom:74px; left:50%; transform:translateX(-50%); z-index:80;
+      background:#0f172a; color:#fff; padding:9px 15px; border-radius:999px; font-size:12.5px; font-weight:600;
+    }
+    .stat { padding:11px; border-radius:11px; background:var(--soft); border:1px solid var(--line); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand" id="brand-btn">
+        <div class="ta">Ta</div>
+        <div>
+          <div class="btitle">Talevora</div>
+          <div class="bsub">Stories • Chapters • Audio</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="pill gold hidden" id="hdr-coins">🪙 <span id="hdr-coin-val">0</span></button>
+        <button class="pill primary" id="hdr-auth-btn">Sign in</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- HOME -->
+    <section id="tab-home" class="tab-view">
+      <div class="card">
+        <h1 id="home-title" style="font-size:18px;">Talevora Catalog</h1>
+        <p class="muted" id="home-sub" style="margin:0;">Guests can read Chapters 1–3 free. Chapter 4+ requires signing in.</p>
+      </div>
+      <div id="home-list"></div>
+    </section>
+
+    <!-- FEATURED -->
+    <section id="tab-featured" class="tab-view hidden">
+      <div class="card">
+        <h2 style="font-size:17px;">Featured & Audio</h2>
+        <p class="muted" style="margin:0;">Spotlighted stories. First login unlocks a 24-hour free audio trial.</p>
+      </div>
+      <div id="feat-list"></div>
+    </section>
+
+    <!-- SEARCH -->
+    <section id="tab-search" class="tab-view hidden">
+      <div class="card">
+        <h2 style="font-size:17px;">Search</h2>
+        <div class="field"><input type="text" id="search-q" placeholder="Search title, author, novel, comic, fanfic..." /></div>
+        <div class="chips" id="search-chips"></div>
+      </div>
+      <div id="search-list"></div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="tab-library" class="tab-view hidden">
+      <div class="card">
+        <h2 style="font-size:17px;">Offline Library</h2>
+        <p class="muted" style="margin:0;">Saved offline stories stay here, separate from Recently Read.</p>
+      </div>
+      <div id="lib-list"></div>
+      <div class="card">
+        <h3 style="font-size:15px;">Recently Read</h3>
+        <div id="recent-list" class="muted">No recently read chapters yet.</div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="tab-profile" class="tab-view hidden">
+      <div id="prof-guest" class="card">
+        <h2 style="font-size:17px;">Your Account</h2>
+        <p class="muted">Sign in to save your language, nationality, genres, and publish stories.</p>
+        <button class="btn btn-primary" id="prof-signin-btn">Sign in</button>
+      </div>
+
+      <div id="prof-user" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <h2 id="prof-name" style="font-size:17px;">Reader</h2>
+            <div class="muted" id="prof-email"></div>
+            <div class="muted" id="prof-meta"></div>
+          </div>
+          <button class="btn btn-sm" id="signout-btn">Sign out</button>
+        </div>
+        <div class="g2" style="margin-top:12px;">
+          <div class="stat">
+            <strong id="prof-coins" style="font-size:17px;">🪙 0</strong>
+            <div class="muted" id="prof-coin-sub" style="font-size:11.5px;"></div>
+          </div>
+          <div class="stat">
+            <strong id="prof-audio" style="font-size:17px;">Audio Trial</strong>
+            <div class="muted" id="prof-audio-sub" style="font-size:11.5px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTHOR INBOX -->
+      <div id="inbox-card" class="card hidden">
+        <h3 style="font-size:16px;">Author Inbox</h3>
+        <div id="inbox-list" class="muted">No messages yet.</div>
+      </div>
+
+      <!-- AUTHOR STUDIO -->
+      <div id="studio-card" class="card hidden">
+        <h3 style="font-size:16px;">Author Studio — Stories & Chapters</h3>
+        <div class="field">
+          <label for="story-sel">Active Story</label>
+          <div class="row">
+            <select id="story-sel" style="flex:1;"></select>
+            <button class="btn btn-sm btn-primary" id="new-story-toggle">+ New Story</button>
+          </div>
+        </div>
+
+        <div id="new-story-box" class="card hidden" style="background:var(--soft);">
+          <div class="g2">
+            <div class="field"><label>Title</label><input type="text" id="ns-title" placeholder="Story title" /></div>
+            <div class="field"><label>Format</label>
+              <select id="ns-format"><option>Novel</option><option>Comic</option><option>Fanfic</option></select>
+            </div>
+          </div>
+          <div class="g2">
+            <div class="field"><label>Language</label>
+              <select id="ns-lang"><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option><option value="es">Español</option><option value="yo">Yorùbá</option></select>
+            </div>
+            <div class="field"><label>Genre</label>
+              <select id="ns-genre"><option>Fantasy</option><option>LitRPG</option><option>Romance</option><option>Action</option><option>Sci-Fi</option></select>
+            </div>
+          </div>
+          <div class="field"><label>Synopsis</label><textarea id="ns-desc" style="min-height:65px;"></textarea></div>
+          <div class="row">
+            <button class="btn btn-primary btn-sm" id="save-story-btn">Save Draft</button>
+            <button class="btn btn-sm" id="cancel-story-btn">Cancel</button>
+          </div>
+        </div>
+
+        <div id="story-panel" class="hidden">
+          <div class="row" style="margin-bottom:10px;">
+            <span id="ms-badge"></span>
+            <button class="btn btn-sm btn-ok" id="submit-story-btn">Submit for Approval</button>
+            <button class="btn btn-sm btn-bad" id="del-story-btn">Request Deletion</button>
+          </div>
+
+          <div class="card" style="background:var(--soft);padding:12px;">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+              <strong style="font-size:13px;">Chapter Locking Rule</strong>
+              <span class="badge b-info" id="lock-lbl">Off</span>
+            </div>
+            <div class="g2">
+              <div class="field"><label>Last Free Chapter #</label><input type="number" id="lock-free" min="0" value="3" /></div>
+              <div class="field"><label>Locked Price (Coins)</label><input type="number" id="lock-price" min="1" value="3" /></div>
+            </div>
+            <button class="btn btn-gold btn-sm" id="save-lock-btn">Save Lock Rule</button>
+          </div>
+
+          <div class="card" style="padding:12px;">
+            <h4 style="font-size:14px;">Add Chapter</h4>
+            <div class="add-grid">
+              <div>
+                <div class="cdrop" id="cover-drop">
+                  <img id="cover-prev" class="hidden" alt="Cover" />
+                  <div id="cover-ph"><strong style="font-size:18px;">+</strong><div style="font-size:11px;">Cover (≤3MB)</div></div>
+                </div>
+                <input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+              </div>
+              <div>
+                <div class="field"><label>Chapter Title</label><input type="text" id="ch-title" placeholder="Chapter title" /></div>
+                <div class="field">
+                  <label>Content (<span id="ch-count">0</span> / 5,000)</label>
+                  <textarea id="ch-body" maxlength="5000" placeholder="Write chapter text..."></textarea>
+                </div>
+                <button class="btn btn-primary btn-sm" id="save-ch-btn">Save Chapter</button>
+              </div>
+            </div>
+          </div>
+
+          <strong style="font-size:13.5px;display:block;margin-bottom:7px;" id="ch-heading">Chapters (0)</strong>
+          <div class="clist" id="mgr-ch-list"></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="card">
+        <h3 style="font-size:16px;">Settings — Language & Nationality</h3>
+        <div class="g2">
+          <div class="field"><label>Interface Language</label>
+            <select id="set-lang">
+              <option value="en">English</option><option value="fr">Français</option>
+              <option value="ar">العربية (RTL)</option><option value="es">Español</option><option value="yo">Yorùbá</option>
+            </select>
+          </div>
+          <div class="field"><label>Nationality</label><input type="text" id="set-nat" placeholder="e.g., Nigeria" /></div>
+        </div>
+      </div>
+
+      <!-- PRIVATE PUBLISHER BOARD -->
+      <div id="admin-card" class="card hidden" style="border-color:#93c5fd;background:#fcfdff;">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div>
+            <span class="badge b-info">PUBLISHER BOARD</span>
+            <h3 style="font-size:16px;margin-top:4px;">Admin Dashboard</h3>
+          </div>
+          <span class="pill gold">🪙 ∞</span>
+        </div>
+        <div id="admin-locked">
+          <div class="row">
+            <input type="password" id="admin-pin-in" placeholder="Admin PIN (default 2026)" style="max-width:200px;" />
+            <button class="btn btn-dark btn-sm" id="admin-unlock-btn">Unlock</button>
+          </div>
+        </div>
+        <div id="admin-open" class="hidden">
+          <h4 style="font-size:14px;margin-top:6px;">Review Queue</h4>
+          <div id="queue-list" style="margin-bottom:12px;"></div>
+          <div class="row">
+            <input type="password" id="new-pin-in" placeholder="New PIN" style="max-width:170px;" />
+            <button class="btn btn-primary btn-sm" id="save-pin-btn">Change PIN</button>
+            <button class="btn btn-sm" id="admin-lock-btn">Lock</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- READER MODAL -->
+  <div id="reader-modal" class="backdrop hidden" style="align-items:flex-start;">
+    <div class="modal" style="max-width:650px;">
+      <button class="xbtn" id="close-reader-btn">✕</button>
+      <div id="reader-body"></div>
+    </div>
+  </div>
+
+  <!-- WHITE SIGN-IN & POST-SIGN-IN COVER MODAL -->
+  <div id="auth-modal" class="backdrop hidden">
+    <div class="modal">
+      <button class="xbtn" id="close-auth-btn">✕</button>
+      <div style="text-align:center;margin-bottom:16px;">
+        <div class="row" style="justify-content:center;margin-bottom:6px;">
+          <div class="ta" style="width:42px;height:42px;font-size:17px;">Ta</div>
+          <strong style="font-size:23px;">Talevora</strong>
+        </div>
+        <div class="muted" id="auth-sub">Sign in to continue</div>
+      </div>
+
+      <!-- STEP 1 AFTER SIGN-IN: NATIONALITY & LANGUAGE -->
+      <div id="cover-step1" class="hidden">
+        <span class="badge b-info" style="margin-bottom:8px;">Step 1 • Nationality & Language</span>
+        <div class="field"><label>Nationality</label><input type="text" id="ob-nat" placeholder="e.g., Nigeria" /></div>
+        <div class="field"><label>Language</label>
+          <select id="ob-lang">
+            <option value="en">English</option><option value="fr">Français</option>
+            <option value="ar">العربية</option><option value="es">Español</option><option value="yo">Yorùbá</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-block" id="to-genres-btn">Continue to Genres →</button>
+      </div>
+
+      <!-- STEP 2 AFTER SIGN-IN: FAVOURITE GENRES -->
+      <div id="cover-step2" class="hidden">
+        <span class="badge b-info" style="margin-bottom:8px;">Step 2 • Favourite Genres</span>
+        <p class="muted" style="margin-top:0;">Pick the genres you enjoy before entering the main board:</p>
+        <div class="chips" id="ob-chips" style="margin-bottom:14px;"></div>
+        <div class="row">
+          <button class="btn" id="back-nat-btn" style="flex:1;">← Back</button>
+          <button class="btn btn-primary" id="finish-cover-btn" style="flex:2;">Enter Talevora →</button>
+        </div>
+      </div>
+
+      <!-- SIGN-IN FORM -->
+      <div id="signin-box">
+        <button class="btn btn-block" id="google-admin-btn" style="margin-bottom:10px;">
+          <strong>G</strong> Continue with Google (Publisher)
+        </button>
+        <div class="field"><input type="email" id="in-email" placeholder="Enter your email" /></div>
+        <div class="field"><input type="text" id="in-name" placeholder="Display name (optional)" /></div>
+        <button class="btn btn-primary btn-block" id="email-signin-btn">Continue with email</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUY COINS MODAL (WHEN NON-ADMIN TAPS LOCKED CHAPTER) -->
+  <div id="coins-modal" class="backdrop hidden">
+    <div class="modal" style="max-width:380px;">
+      <button class="xbtn" id="close-coins-btn">✕</button>
+      <span class="badge b-lock" style="margin-bottom:6px;">Locked Chapter</span>
+      <h3 id="coins-title" style="font-size:17px;">Buy Coins to Unlock</h3>
+      <p class="muted" id="coins-desc">Rate: 2 coins = ₦1,000.</p>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-gold btn-block" id="buy-2-btn">Buy 2 Coins (₦1,000)</button>
+        <button class="btn btn-gold btn-block" id="buy-6-btn">Buy 6 Coins (₦3,000)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- BOTTOM 5-TAB BAR -->
+  <nav class="bnav">
+    <div class="bnav-in">
+      <button class="nbtn active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nbtn" data-tab="featured">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l2 4.8L19 9.8l-5 2L12 17l-2-5.2-5-2 5-2L12 3z"/></svg>
+        <span>Featured</span>
+      </button>
+      <button class="nbtn" data-tab="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <span>Search</span>
+      </button>
+      <button class="nbtn" data-tab="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14M4 19a2 2 0 0 0 2 2h14M8 7h8M8 11h8"/></svg>
+        <span>Library</span>
+      </button>
+      <button class="nbtn" data-tab="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+        <span>Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const ADMIN_EMAIL = "willoughbyadewalejudah@gmail.com";
+    const GUEST_LIMIT = 3;
+    const GENRES = ["Fantasy", "LitRPG", "Romance", "Action", "Sci-Fi", "Drama"];
+    const KEY = "talevora_compact_v1";
+    const STR = {
+      en: { t: "Talevora Catalog", s: "Chapters 1–3 free for guests. Chapter 4+ requires signing in.", d: "ltr" },
+      fr: { t: "Catalogue Talevora", s: "Chapitres 1–3 gratuits. Chapitre 4+ sur connexion.", d: "ltr" },
+      ar: { t: "كتالوج تاليفورا", s: "الفصول 1–3 مجانية. الفصل 4+ يتطلب تسجيل الدخول.", d: "rtl" },
+      es: { t: "Catálogo Talevora", s: "Capítulos 1–3 gratis. Capítulo 4+ requiere cuenta.", d: "ltr" },
+      yo: { t: "Katalogi Talevora", s: "Orí 1–3 wà lọ́fẹ̀ẹ́. Orí 4+ nílò ìforúkọsílẹ̀.", d: "ltr" }
+    };
+
+    let state = (() => {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY) || "null");
+        return d || { user: null, users: {}, stories: [], queue: [], inbox: {}, pin: "2026", unlocked: false, lang: "en", nat: "" };
+      } catch {
+        return { user: null, users: {}, stories: [], queue: [], inbox: {}, pin: "2026", unlocked: false, lang: "en", nat: "" };
+      }
+    })();
+
+    let searchGenre = "", draftCover = "", obGenres = [], afterAuth = null, afterCoins = null;
+    const $ = id => document.getElementById(id);
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const me = () => state.user ? state.users[state.user] || null : null;
+    const isAdmin = u => Boolean(u && u.email.toLowerCase() === ADMIN_EMAIL);
+
+    function toast(msg) {
+      const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+      clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    function ensureUser(email, name) {
+      const e = email.trim().toLowerCase();
+      if (!state.users[e]) {
+        state.users[e] = {
+          email: e, name: (name || e.split("@")[0]).trim(), firstLogin: Date.now(),
+          doneCover: false, coins: 0, unlockedCh: {}, audioPacks: {}, offline: [], recent: [],
+          lang: state.lang || "en", nat: state.nat || "", genres: []
+        };
+      }
+      return state.users[e];
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
+      $(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".nbtn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      renderAll();
+    }
+
+    function setLang(l) {
+      state.lang = l; const u = me(); if (u) u.lang = l;
+      const c = STR[l] || STR.en;
+      document.documentElement.lang = l; document.documentElement.dir = c.d; document.body.dir = c.d;
+      $("set-lang").value = l; $("ob-lang").value = l; save(); renderAll();
+    }
+
+    function openAuth(mode = "signin") {
+      $("auth-modal").classList.remove("hidden");
+      $("signin-box").classList.toggle("hidden", mode !== "signin");
+      $("cover-step1").classList.toggle("hidden", mode !== "cover1");
+      $("cover-step2").classList.toggle("hidden", mode !== "cover2");
+      $("auth-sub").textContent = mode === "signin" ? "Sign in to continue" : "Complete setup before entering Talevora";
+      if (mode === "cover2") {
+        $("ob-chips").innerHTML = GENRES.map(g => `<button type="button" class="chip ${obGenres.includes(g) ? "active" : ""}" data-g="${g}">${g}</button>`).join("");
+      }
+    }
+
+    function finishSignIn(u) {
+      state.user = u.email;
+      if (!isAdmin(u)) state.unlocked = false;
+      save();
+      if (!u.doneCover) {
+        obGenres = [...(u.genres || [])];
+        $("ob-nat").value = u.nat || state.nat || "";
+        $("ob-lang").value = u.lang || state.lang || "en";
+        openAuth("cover1");
+        return;
+      }
+      $("auth-modal").classList.add("hidden");
+      toast(`Signed in as ${u.email}`);
+      if (afterAuth) { const f = afterAuth; afterAuth = null; f(); }
+      renderAll();
+    }
+
+    function lockInfo(s, n) {
+      if (!s.lock || !s.lock.on || n <= s.lock.free) return { locked: false, price: 0 };
+      return { locked: true, price: s.lock.price };
+    }
+
+    function hasAudio(u, sid, n) {
+      if (!u) return false;
+      if (isAdmin(u)) return true;
+      if (Date.now() - u.firstLogin <= 86400000) return true;
+      return Boolean(u.audioPacks[`${sid}:${Math.floor((n - 1) / 10)}`]);
+    }
+
+    function openReader(sid, n) {
+      const s = state.stories.find(x => x.id === sid);
+      const ch = s && s.chapters.find(c => c.number === n);
+      if (!s || !ch) return;
+      const u = me();
+
+      if (n > GUEST_LIMIT && !u) {
+        afterAuth = () => openReader(sid, n);
+        toast(`Chapter ${n} requires signing in.`);
+        return openAuth("signin");
+      }
+
+      const lk = lockInfo(s, n);
+      const k = `${sid}:${n}`;
+      if (lk.locked && u && !isAdmin(u) && !u.unlockedCh[k]) {
+        if (u.coins < lk.price) {
+          afterCoins = () => openReader(sid, n);
+          $("coins-title").textContent = `Unlock Chapter ${n}`;
+          $("coins-desc").textContent = `This chapter costs ${lk.price} coins (2 coins = ₦1,000). Buy coins below to unlock.`;
+          $("coins-modal").classList.remove("hidden");
+          return;
+        }
+        u.coins -= lk.price;
+        u.unlockedCh[k] = true;
+        save();
+        toast(`Unlocked Chapter ${n}!`);
+      }
+
+      if (u) {
+        u.recent = [{ sid, n }, ...(u.recent || []).filter(r => !(r.sid === sid && r.n === n))].slice(0, 12);
+        save();
+      }
+
+      const audioOk = u && hasAudio(u, sid, n);
+      const pIdx = Math.floor((n - 1) / 10);
+      $("reader-body").innerHTML = `
+        <span class="badge b-info">${esc(s.format)} • ${esc(s.genre)}</span>
+        <h2 style="margin-top:6px;">${esc(s.title)}</h2>
+        <div class="muted" style="margin-bottom:10px;">Chapter ${ch.number}: ${esc(ch.title)} • by ${esc(s.authorName)}</div>
+        <div class="card" style="background:var(--soft);padding:10px;">
+          <div class="row" style="justify-content:space-between;">
+            <span class="muted">${!u ? "Sign in for 24h free audio trial" : (audioOk ? (isAdmin(u) ? "Audio free for Publisher" : "Audio ready") : "Unlock 10 audio chapters (2 coins / ₦1,000)")}</span>
+            ${!u ? `<button class="btn btn-sm btn-primary" onclick="$('reader-modal').classList.add('hidden');openAuth('signin')">Sign in</button>`
+              : (audioOk ? `<button class="btn btn-sm btn-ok" onclick="speakCh('${ch.id}')">▶ Listen</button>`
+                : `<button class="btn btn-sm btn-gold" onclick="unlockAudio('${sid}',${pIdx},${n})">Unlock 10 Audio (2 Coins)</button>`)}
+          </div>
+        </div>
+        <div class="prose" id="prose-${ch.id}">${esc(ch.content)}</div>
+        <div class="row" style="justify-content:space-between;margin-top:14px;">
+          <button class="btn btn-sm" ${n <= 1 ? "disabled" : ""} onclick="openReader('${sid}',${n - 1})">← Prev</button>
+          <button class="btn btn-sm btn-primary" ${n >= s.chapters.length ? "disabled" : ""} onclick="openReader('${sid}',${n + 1})">Next →</button>
+        </div>`;
+      $("reader-modal").classList.remove("hidden");
+    }
+
+    function unlockAudio(sid, pIdx, n) {
+      const u = me(); if (!u) return;
+      if (u.coins < 2) {
+        afterCoins = () => unlockAudio(sid, pIdx, n);
+        $("coins-title").textContent = "Unlock 10 Audio Chapters";
+        $("coins-desc").textContent = "2 coins (₦1,000) unlocks 10 audio chapters in this story.";
+        $("coins-modal").classList.remove("hidden");
+        return;
+      }
+      u.coins -= 2; u.audioPacks[`${sid}:${pIdx}`] = true; save(); openReader(sid, n);
+    }
+
+    function speakCh(id) {
+      if (!("speechSynthesis" in window)) return toast("Audio playback unsupported on this browser.");
+      if (speechSynthesis.speaking) { speechSynthesis.cancel(); return toast("Audio stopped."); }
+      speechSynthesis.speak(new SpeechSynthesisUtterance($(`prose-${id}`).textContent));
+      toast("Reading chapter aloud...");
+    }
+
+    function storyHtml(s) {
+      const u = me();
+      const chs = s.chapters.filter(c => c.status === "published");
+      const saved = u && u.offline.includes(s.id);
+      return `<div class="card">
+        <div class="row" style="justify-content:space-between;align-items:flex-start;">
+          <div>
+            <span class="badge b-info">${esc(s.format)}</span> <span class="badge b-free">${esc(s.genre)}</span>
+            <h3 style="margin-top:6px;">${esc(s.title)}</h3>
+            <div class="muted">by ${esc(s.authorName)} • ${chs.length} chapter(s)</div>
+          </div>
+          <div class="row">
+            ${isAdmin(u) && state.unlocked ? `<button class="btn btn-sm" onclick="toggleFeat('${s.id}')">${s.featured ? "Unfeature" : "Feature"}</button>` : ""}
+            <button class="btn btn-sm" onclick="toggleOff('${s.id}')">${saved ? "Offline ✓" : "Save Offline"}</button>
+          </div>
+        </div>
+        ${s.desc ? `<p class="muted" style="margin:8px 0;">${esc(s.desc)}</p>` : `<div style="height:8px;"></div>`}
+        <div class="clist">
+          ${chs.length ? chs.map(c => {
+            const lk = lockInfo(s, c.number);
+            const gLock = c.number > GUEST_LIMIT && !u;
+            const unl = u && (isAdmin(u) || u.unlockedCh[`${s.id}:${c.number}`]);
+            const lbl = gLock ? "Sign in (Ch. 4+)" : (lk.locked && !unl ? `Locked — ${lk.price} coins` : "Free");
+            const cls = gLock ? "b-warn" : (lk.locked && !unl ? "b-lock" : "b-free");
+            return `<div class="crow">
+              <div class="cthumb">${c.cover ? `<img src="${c.cover}" alt="Ch ${c.number}"/>` : ""}<span class="cnum">#${c.number}</span></div>
+              <div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:13.5px;">${esc(c.title)}</div><span class="badge ${cls}">${lbl}</span></div>
+              <button class="btn btn-sm btn-primary" onclick="openReader('${s.id}',${c.number})">${lk.locked && !unl && !gLock ? "Unlock" : "Read"}</button>
+            </div>`;
+          }).join("") : `<div class="muted">No published chapters yet.</div>`}
+        </div>
+      </div>`;
+    }
+
+    function toggleFeat(id) { const s = state.stories.find(x => x.id === id); if (s) { s.featured = !s.featured; save(); renderAll(); } }
+    function toggleOff(id) {
+      const u = me(); if (!u) return openAuth("signin");
+      const i = u.offline.indexOf(id); if (i >= 0) u.offline.splice(i, 1); else u.offline.push(id);
+      save(); renderAll();
+    }
+
+    function decideQ(qid, ok) {
+      const i = state.queue.findIndex(x => x.id === qid); if (i < 0) return;
+      const q = state.queue[i], s = state.stories.find(x => x.id === q.sid);
+      const reason = ok ? "" : (prompt("Decline reason (sent to author inbox):", "Needs revision") || "Declined");
+      if (s) {
+        if (q.type === "story") s.status = ok ? "published" : "declined";
+        else if (q.type === "chapter") {
+          const c = s.chapters.find(x => x.id === q.cid);
+          if (c) c.status = ok ? "published" : "declined";
+          if (ok) s.status = "published";
+        } else if (q.type === "delete") {
+          if (ok) state.stories = state.stories.filter(x => x.id !== s.id); else s.status = "published";
+        }
+      }
+      state.inbox[q.author] = state.inbox[q.author] || [];
+      state.inbox[q.author].unshift(ok ? `Approved: ${q.title}` : `Declined "${q.title}": ${reason}`);
+      state.queue.splice(i, 1); save(); renderAll(); toast(ok ? "Approved" : "Declined");
+    }
+
+    function renderAll() {
+      const u = me(), c = STR[state.lang] || STR.en;
+      $("home-title").textContent = c.t; $("home-sub").textContent = c.s;
+      $("hdr-coins").classList.toggle("hidden", !u);
+      if (u) {
+        $("hdr-coin-val").textContent = isAdmin(u) ? "∞" : u.coins;
+        $("hdr-auth-btn").textContent = u.name;
+        $("hdr-auth-btn").classList.remove("primary");
+      } else {
+        $("hdr-auth-btn").textContent = "Sign in";
+        $("hdr-auth-btn").classList.add("primary");
+      }
+
+      const pub = state.stories.filter(s => s.status === "published");
+      $("home-list").innerHTML = pub.length ? pub.map(storyHtml).join("")
+        : `<div class="empty"><h3>No stories published yet</h3><p class="muted">Zero pre-loaded stories. Open Profile to create a story in Author Studio.</p></div>`;
+
+      const feat = pub.filter(s => s.featured);
+      $("feat-list").innerHTML = feat.length ? feat.map(storyHtml).join("") : `<div class="empty"><p class="muted" style="margin:0;">No featured stories yet.</p></div>`;
+
+      $("search-chips").innerHTML = ["", ...GENRES].map(g => `<button class="chip ${searchGenre === g ? "active" : ""}" onclick="searchGenre='${g}';renderAll()">${g || "All"}</button>`).join("");
+      const q = ($("search-q").value || "").toLowerCase();
+      const hits = pub.filter(s => (!searchGenre || s.genre === searchGenre) && (!q || s.title.toLowerCase().includes(q) || s.authorName.toLowerCase().includes(q)));
+      $("search-list").innerHTML = hits.length ? hits.map(storyHtml).join("") : `<div class="empty"><p class="muted" style="margin:0;">No matching stories.</p></div>`;
+
+      $("lib-list").innerHTML = !u ? `<div class="empty"><p class="muted">Sign in to view your Offline Library.</p></div>`
+        : (state.stories.filter(s => u.offline.includes(s.id)).map(storyHtml).join("") || `<div class="empty"><p class="muted" style="margin:0;">Offline Library is empty.</p></div>`);
+      $("recent-list").innerHTML = u && u.recent.length ? u.recent.map(r => {
+        const st = state.stories.find(x => x.id === r.sid);
+        return st ? `<div style="padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;"><span>${esc(st.title)} — Ch. ${r.n}</span><button class="btn btn-sm" onclick="openReader('${st.id}',${r.n})">Read</button></div>` : "";
+      }).join("") : "No recently read chapters yet.";
+
+      $("prof-guest").classList.toggle("hidden", Boolean(u));
+      $("prof-user").classList.toggle("hidden", !u);
+      $("studio-card").classList.toggle("hidden", !u);
+      $("inbox-card").classList.toggle("hidden", !u);
+      $("admin-card").classList.toggle("hidden", !isAdmin(u));
+      $("set-lang").value = state.lang || "en";
+      $("set-nat").value = state.nat || "";
+
+      if (u) {
+        $("prof-name").textContent = u.name;
+        $("prof-email").textContent = u.email;
+        $("prof-meta").textContent = [u.nat && `Nationality: ${u.nat}`, u.genres?.length && `Genres: ${u.genres.join(", ")}`].filter(Boolean).join(" • ");
+        $("prof-coins").textContent = isAdmin(u) ? "🪙 ∞" : `🪙 ${u.coins}`;
+        $("prof-coin-sub").textContent = isAdmin(u) ? "Publisher — Everything free" : "2 coins = ₦1,000";
+        $("prof-audio").textContent = isAdmin(u) ? "Free Audio" : (Date.now() - u.firstLogin <= 86400000 ? "24h Trial Active" : "Pack Required");
+        $("prof-audio-sub").textContent = isAdmin(u) ? "Unlimited for Publisher" : "10 chapters = 2 coins (₦1,000)";
+
+        const msgs = state.inbox[u.email] || [];
+        $("inbox-list").innerHTML = msgs.length ? msgs.map(m => `<div style="padding:5px 0;border-bottom:1px solid var(--line);">${esc(m)}</div>`).join("") : "No messages yet.";
+
+        const mine = state.stories.filter(s => s.authorEmail === u.email || isAdmin(u));
+        const cur = $("story-sel").value;
+        $("story-sel").innerHTML = `<option value="">-- Select story --</option>` + mine.map(s => `<option value="${s.id}">${esc(s.title)} (${s.status})</option>`).join("");
+        if (mine.some(s => s.id === cur)) $("story-sel").value = cur;
+        else if (mine.length) $("story-sel").value = mine[0].id;
+
+        const sel = state.stories.find(s => s.id === $("story-sel").value);
+        $("story-panel").classList.toggle("hidden", !sel);
+        if (sel) {
+          $("ms-badge").innerHTML = `<span class="badge b-info">${esc(sel.status)}</span>`;
+          $("lock-free").value = sel.lock.free; $("lock-price").value = sel.lock.price;
+          $("lock-lbl").textContent = sel.lock.on ? `Free ≤ Ch.${sel.lock.free} • ${sel.lock.price} coins` : "Off";
+          $("ch-heading").textContent = `Chapters (${sel.chapters.length})`;
+          $("mgr-ch-list").innerHTML = sel.chapters.map(c => `<div class="crow"><div class="cthumb">${c.cover ? `<img src="${c.cover}" alt="Ch ${c.number}"/>` : ""}<span class="cnum">#${c.number}</span></div><div style="flex:1;"><strong>${esc(c.title)}</strong><div><span class="badge b-warn">${esc(c.status)}</span></div></div><button class="btn btn-sm" onclick="openReader('${sel.id}',${c.number})">Open</button></div>`).join("") || `<div class="muted">No chapters yet.</div>`;
+        }
+      }
+
+      if (isAdmin(u)) {
+        $("admin-locked").classList.toggle("hidden", state.unlocked);
+        $("admin-open").classList.toggle("hidden", !state.unlocked);
+        if (state.unlocked) {
+          $("queue-list").innerHTML = state.queue.length ? state.queue.map(q => `<div class="card" style="padding:10px;margin-bottom:7px;"><strong>${esc(q.title)}</strong><div class="muted">${esc(q.type)} • ${esc(q.author)}</div><div class="row" style="margin-top:6px;"><button class="btn btn-sm btn-ok" onclick="decideQ('${q.id}',true)">Approve</button><button class="btn btn-sm btn-bad" onclick="decideQ('${q.id}',false)">Decline</button></div></div>`).join("") : `<div class="muted">Queue is empty.</div>`;
+        }
+      }
+    }
+
+    // Event Wiring
+    document.querySelectorAll(".nbtn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    $("brand-btn").addEventListener("click", () => switchTab("home"));
+    $("hdr-coins").addEventListener("click", () => switchTab("profile"));
+    $("hdr-auth-btn").addEventListener("click", () => me() ? switchTab("profile") : openAuth("signin"));
+    $("prof-signin-btn").addEventListener("click", () => openAuth("signin"));
+    $("close-auth-btn").addEventListener("click", () => { $("auth-modal").classList.add("hidden"); afterAuth = null; });
+    $("close-reader-btn").addEventListener("click", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); $("reader-modal").classList.add("hidden"); renderAll(); });
+    $("close-coins-btn").addEventListener("click", () => { $("coins-modal").classList.add("hidden"); afterCoins = null; });
+
+    $("google-admin-btn").addEventListener("click", () => finishSignIn(ensureUser(ADMIN_EMAIL, "Publisher Admin")));
+    $("email-signin-btn").addEventListener("click", () => {
+      const e = $("in-email").value.trim().toLowerCase();
+      if (!e.includes("@")) return toast("Enter a valid email.");
+      finishSignIn(ensureUser(e, $("in-name").value));
+    });
+    $("signout-btn").addEventListener("click", () => { state.user = null; state.unlocked = false; save(); renderAll(); toast("Signed out."); });
+
+    $("to-genres-btn").addEventListener("click", () => {
+      const u = me(); state.nat = $("ob-nat").value.trim(); state.lang = $("ob-lang").value;
+      if (u) { u.nat = state.nat; u.lang = state.lang; }
+      setLang(state.lang); openAuth("cover2");
+    });
+    $("back-nat-btn").addEventListener("click", () => openAuth("cover1"));
+    $("ob-chips").addEventListener("click", e => {
+      const g = e.target.dataset.g; if (!g) return;
+      const i = obGenres.indexOf(g); if (i >= 0) obGenres.splice(i, 1); else obGenres.push(g);
+      openAuth("cover2");
+    });
+    $("finish-cover-btn").addEventListener("click", () => {
+      const u = me(); if (u) { u.genres = [...obGenres]; u.doneCover = true; }
+      save(); $("auth-modal").classList.add("hidden"); switchTab("home");
+      if (afterAuth) { const f = afterAuth; afterAuth = null; f(); } else toast("Welcome to Talevora!");
+    });
+
+    const addCoins = amt => {
+      const u = me(); if (!u) return;
+      u.coins += amt; save(); $("coins-modal").classList.add("hidden"); renderAll();
+      if (afterCoins) { const f = afterCoins; afterCoins = null; f(); }
+    };
+    $("buy-2-btn").addEventListener("click", () => addCoins(2));
+    $("buy-6-btn").addEventListener("click", () => addCoins(6));
+
+    $("search-q").addEventListener("input", renderAll);
+    $("set-lang").addEventListener("change", e => setLang(e.target.value));
+    $("set-nat").addEventListener("change", e => { state.nat = e.target.value.trim(); if (me()) me().nat = state.nat; save(); renderAll(); });
+
+    $("new-story-toggle").addEventListener("click", () => $("new-story-box").classList.remove("hidden"));
+    $("cancel-story-btn").addEventListener("click", () => $("new-story-box").classList.add("hidden"));
+    $("save-story-btn").addEventListener("click", () => {
+      const u = me(), title = $("ns-title").value.trim();
+      if (!u || !title) return toast("Enter a story title.");
+      const s = { id: "s_" + Date.now(), title, format: $("ns-format").value, lang: $("ns-lang").value, genre: $("ns-genre").value, desc: $("ns-desc").value.trim(), authorEmail: u.email, authorName: u.name, status: "draft", featured: false, lock: { on: false, free: 3, price: 3 }, chapters: [] };
+      state.stories.push(s); $("ns-title").value = ""; $("ns-desc").value = ""; $("new-story-box").classList.add("hidden");
+      save(); renderAll(); $("story-sel").value = s.id; renderAll(); toast("Draft saved.");
+    });
+    $("story-sel").addEventListener("change", renderAll);
+    $("submit-story-btn").addEventListener("click", () => {
+      const s = state.stories.find(x => x.id === $("story-sel").value); if (!s) return;
+      s.status = "pending_review"; state.queue.push({ id: "q_" + Date.now(), type: "story", sid: s.id, title: s.title, author: s.authorEmail });
+      save(); renderAll(); toast("Submitted for approval.");
+    });
+    $("del-story-btn").addEventListener("click", () => {
+      const s = state.stories.find(x => x.id === $("story-sel").value); if (!s) return;
+      s.status = "deletion_requested"; state.queue.push({ id: "q_" + Date.now(), type: "delete", sid: s.id, title: s.title, author: s.authorEmail });
+      save(); renderAll(); toast("Deletion requested.");
+    });
+    $("save-lock-btn").addEventListener("click", () => {
+      const s = state.stories.find(x => x.id === $("story-sel").value); if (!s) return;
+      s.lock = { on: true, free: Math.max(0, +$("lock-free").value || 0), price: Math.max(1, +$("lock-price").value || 1) };
+      save(); renderAll(); toast("Chapter lock saved.");
+    });
+
+    $("cover-drop").addEventListener("click", () => $("cover-file").click());
+    $("cover-file").addEventListener("change", e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      if (f.size > 3 * 1024 * 1024) return toast("Max cover size is 3 MB.");
+      const r = new FileReader();
+      r.onload = () => { draftCover = r.result; $("cover-prev").src = draftCover; $("cover-prev").classList.remove("hidden"); $("cover-ph").classList.add("hidden"); };
+      r.readAsDataURL(f);
+    });
+    $("ch-body").addEventListener("input", () => $("ch-count").textContent = $("ch-body").value.length);
+    $("save-ch-btn").addEventListener("click", () => {
+      const u = me(), s = state.stories.find(x => x.id === $("story-sel").value);
+      const title = $("ch-title").value.trim(), content = $("ch-body").value.trim();
+      if (!u || !s || !title || !content) return toast("Enter chapter title and content.");
+      const num = s.chapters.length + 1, cid = "c_" + Date.now();
+      s.chapters.push({ id: cid, number: num, title, content, cover: draftCover, status: "pending_review" });
+      state.queue.push({ id: "q_" + Date.now(), type: "chapter", sid: s.id, cid, title: `${s.title} — Ch.${num}: ${title}`, author: u.email });
+      $("ch-title").value = ""; $("ch-body").value = ""; $("ch-count").textContent = "0"; draftCover = "";
+      $("cover-prev").classList.add("hidden"); $("cover-ph").classList.remove("hidden");
+      save(); renderAll(); toast(`Chapter ${num} sent to review.`);
+    });
+
+    $("admin-unlock-btn").addEventListener("click", () => {
+      if ($("admin-pin-in").value.trim() !== state.pin) return toast("Wrong PIN.");
+      state.unlocked = true; $("admin-pin-in").value = ""; save(); renderAll(); toast("Admin unlocked.");
+    });
+    $("admin-lock-btn").addEventListener("click", () => { state.unlocked = false; save(); renderAll(); });
+    $("save-pin-btn").addEventListener("click", () => {
+      const p = $("new-pin-in").value.trim(); if (p.length < 4) return toast("Min 4 characters.");
+      state.pin = p; $("new-pin-in").value = ""; save(); toast("PIN updated.");
+    });
+
+    setLang(state.lang || "en");
+  </script>
+</body>
+</html>
