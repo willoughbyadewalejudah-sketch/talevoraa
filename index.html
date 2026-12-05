@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talevora — Stories, Chapters & Audio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-grad-top: #eef4ff;
+      --bg-grad-mid: #f8faff;
+      --bg-grad-bot: #fff7ed;
+      --card: #ffffff;
+      --card-soft: #f8fafc;
+      --card-hover: #f1f5f9;
+      --ink: #0f172a;
+      --ink-muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #2563eb;
+      --brand-ink: #ffffff;
+      --brand-soft: #eff6ff;
+      --gold: #c2820a;
+      --gold-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-grad-top) 0%, var(--bg-grad-mid) 45%, var(--bg-grad-bot) 100%);
+      background-attachment: fixed;
+    }
+
+    body[dir="rtl"] {
+      font-family: 'Noto Naskh Arabic', 'Inter', sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ta-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #111827;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.04em;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.18);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill.coin-pill {
+      background: var(--gold-soft);
+      border-color: #fde68a;
+      color: #78350f;
+    }
+
+    .pill.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .pill.ghost {
+      background: transparent;
+    }
+
+    /* Main Container */
+    .shell {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px 96px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .muted {
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    /* Form Controls & Buttons */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 130px;
+      line-height: 1.55;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.06s, background 0.15s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-dark {
+      background: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+
+    .btn-gold {
+      background: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--bad);
+      border-color: var(--bad);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .row-gap {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 580px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-free { background: var(--ok-soft); color: var(--ok); }
+    .badge-lock { background: var(--gold-soft); color: #92400e; }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-bad  { background: var(--bad-soft); color: var(--bad); }
+    .badge-info { background: var(--brand-soft); color: var(--brand); }
+
+    .genre-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #334155;
+    }
+
+    .chip.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    /* White Auth & Post-Sign-In Cover Overlay */
+    .auth-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: linear-gradient(180deg, rgba(224, 236, 255, 0.95) 0%, rgba(248, 250, 255, 0.97) 52%, rgba(255, 241, 224, 0.96) 100%);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .auth-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card-soft);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .auth-logo-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .auth-logo-row .ta-mark {
+      width: 44px;
+      height: 44px;
+      font-size: 18px;
+      border-radius: 13px;
+    }
+
+    .auth-logo-row span.word {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .social-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      margin-bottom: 9px;
+    }
+
+    .social-btn:hover {
+      background: #f8fafc;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin: 14px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    /* Add Chapter Cover Box */
+    .add-chapter-grid {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 600px) {
+      .add-chapter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cover-drop {
+      aspect-ratio: 3 / 4;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 14px;
+      background: var(--card-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cover-drop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+
+    /* Vertical Chapter List (Horizontal Rows + Cover with Chapter # Overlay) */
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chapter-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .chapter-thumb {
+      width: 56px;
+      height: 74px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .chapter-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+
+    .chapter-num-overlay {
+      position: relative;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      align-self: flex-start;
+      margin: 4px;
+    }
+
+    .chapter-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chapter-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Story Reader */
+    .reader-prose {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 17px;
+      line-height: 1.82;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+
+    /* Bottom 5-Tab Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .bottom-nav-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      cursor: pointer;
+      color: #64748b;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 10px;
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke-width: 1.9;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .nav-btn.active svg {
+      stroke: var(--gold);
+      stroke-width: 2.3;
+    }
+
+    /* Toast Banner */
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+
+    .stat-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-soft);
+      border: 1px solid var(--line);
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup" onclick="switchTab('home')">
+        <div class="ta-mark">Ta</div>
+        <div>
+          <div class="brand-title">Talevora</div>
+          <div class="brand-sub" id="hdr-sub">Stories • Chapters • Audio</div>
+        </div>
+      </div>
+
+      <div class="header-actions" id="hdr-actions">
+        <button class="pill coin-pill hidden" id="hdr-coins" onclick="switchTab('profile')" title="Coins">
+          <span>🪙</span>
+          <span id="hdr-coin-val">0</span>
+        </button>
+        <button class="pill primary" id="hdr-auth-btn" onclick="openAuthModal('signin')">Sign in</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Shell -->
+  <main class="shell">
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-view">
+      <div class="card">
+        <h1 class="card-title" id="home-heading">Talevora Catalog</h1>
+        <p class="muted" id="home-desc" style="margin:0;">
+          Guests can read up to Chapter 3 without logging in. Chapter 4 and beyond require an account.
+        </p>
+      </div>
+      <div id="home-stories-container"></div>
+    </section>
+
+    <!-- TAB 2: FEATURED -->
+    <section id="tab-featured" class="tab-view hidden">
+      <div class="card">
+        <h2 class="card-title">Featured & Audio-Ready</h2>
+        <p class="muted" style="margin:0;">
+          Spotlighted stories and titles with narrated audio packs. First-ever login unlocks a 24-hour free audio trial.
+        </p>
+      </div>
+      <div id="featured-container"></div>
+    </section>
+
+    <!-- TAB 3: SEARCH -->
+    <section id="tab-search" class="tab-view hidden">
+      <div class="card">
+        <h2 class="card-title">Search Stories</h2>
+        <div class="field" style="margin-bottom:10px;">
+          <input type="text" id="search-input" placeholder="Search by title, author, or format (novel, comic, fanfic)..." oninput="renderSearch()" />
+        </div>
+        <div class="genre-chips" id="search-genre-chips"></div>
+      </div>
+      <div id="search-results"></div>
+    </section>
+
+    <!-- TAB 4: LIBRARY (Offline Downloaded Stories Only) -->
+    <section id="tab-library" class="tab-view hidden">
+      <div class="card">
+        <h2 class="card-title">Offline Library</h2>
+        <p class="muted" style="margin:0;">
+          Stories saved for offline reading appear here. Recently read history stays separate so your offline library stays clean.
+        </p>
+      </div>
+      <div id="library-container"></div>
+      <div class="card" style="margin-top:16px;">
+        <h3 class="card-title" style="font-size:15px;">Recently Read (Separate from Library)</h3>
+        <div id="recent-container" class="muted">No recently read chapters yet.</div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROFILE (Account, Settings, Studio, Contracts & Private Publisher Admin) -->
+    <section id="tab-profile" class="tab-view hidden">
+      <div id="profile-guest-card" class="card">
+        <h2 class="card-title">Your Account</h2>
+        <p class="muted">
+          Sign in to read beyond free guest chapters, submit stories, or unlock locked chapters when needed.
+        </p>
+        <div class="row-gap">
+          <button class="btn btn-primary" onclick="openAuthModal('signin')">Sign in</button>
+        </div>
+      </div>
+
+      <div id="profile-user-card" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2 class="card-title" id="prof-name">Reader</h2>
+            <div class="muted" id="prof-email"></div>
+            <div class="muted" id="prof-meta" style="margin-top:4px;"></div>
+          </div>
+          <button class="btn btn-sm" onclick="signOutUser()">Sign out</button>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="stat-box">
+            <div class="stat-num" id="prof-total-coins">🪙 0</div>
+            <div class="stat-lbl" id="prof-coin-breakdown">Starter: 0 • Purchased: 0 • Gifted: 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="prof-audio-status">Audio Trial</div>
+            <div class="stat-lbl" id="prof-audio-detail">24h from first login</div>
+          </div>
+        </div>
+
+        <div id="reader-coin-actions" class="row-gap" style="margin-top:14px;">
+          <button class="btn btn-gold btn-sm" onclick="openBuyCoinsModal(2, 'Buy Coins (2 coins = ₦1,000)')">Buy Coins</button>
+          <button class="btn btn-sm" onclick="openGiftModal()">Gift Purchased Coins</button>
+        </div>
+      </div>
+
+      <!-- Author Inbox (Decline Reasons & Notices) -->
+      <div id="author-inbox-card" class="card hidden">
+        <h3 class="card-title">Author Inbox</h3>
+        <div id="author-inbox-list" class="muted">No messages yet.</div>
+      </div>
+
+      <!-- Creator Studio (Novels, Comics, Fanfics + Chapter Manager) -->
+      <div id="creator-studio-card" class="card hidden">
+        <h3 class="card-title">Author Studio — Story & Chapter Manager</h3>
+        <p class="muted">
+          Create drafts or publish novels, comics, and fanfics. New stories, chapters, edits, and story deletion requests go to the Publisher review queue.
+        </p>
+
+        <div class="field">
+          <label for="story-select">Active Story</label>
+          <div class="row-gap">
+            <select id="story-select" onchange="onSelectManagedStory()" style="flex:1;"></select>
+            <button class="btn btn-sm btn-primary" onclick="openNewStoryForm()">+ New Story</button>
+          </div>
+        </div>
+
+        <!-- Create New Story Form -->
+        <div id="new-story-form" class="card hidden" style="background:var(--card-soft);margin-bottom:14px;">
+          <h4 class="card-title" style="font-size:15px;">Create Story Draft</h4>
+          <div class="grid-2">
+            <div class="field">
+              <label for="ns-title">Story Title</label>
+              <input type="text" id="ns-title" placeholder="e.g., Sovereign of the Dawn" />
+            </div>
+            <div class="field">
+              <label for="ns-format">Format</label>
+              <select id="ns-format">
+                <option value="Novel">Novel</option>
+                <option value="Comic">Comic</option>
+                <option value="Fanfic">Fanfic</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="ns-lang">Story Language</label>
+              <select id="ns-lang">
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="ar">العربية</option>
+                <option value="es">Español</option>
+                <option value="yo">Yorùbá</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ns-genre">Genre</label>
+              <select id="ns-genre">
+                <option value="Fantasy">Fantasy</option>
+                <option value="LitRPG">LitRPG</option>
+                <option value="Romance">Romance</option>
+                <option value="Action">Action</option>
+                <option value="Sci-Fi">Sci-Fi</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ns-desc">Synopsis</label>
+            <textarea id="ns-desc" rows="2" placeholder="Short description of your story..."></textarea>
+          </div>
+          <div class="row-gap">
+            <button class="btn btn-primary btn-sm" onclick="saveNewStory()">Save Draft</button>
+            <button class="btn btn-sm" onclick="toggleNewStoryForm(false)">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Active Story Controls & Chapter Locking -->
+        <div id="managed-story-panel" class="hidden">
+          <div class="row-gap" style="margin-bottom:12px;">
+            <span id="ms-status-badge"></span>
+            <button class="btn btn-sm btn-ok" onclick="submitStoryForReview()">Submit Story for Approval</button>
+            <button class="btn btn-sm btn-danger" onclick="requestStoryDeletion()">Request Story Deletion</button>
+          </div>
+
+          <!-- Chapter Locking Settings -->
+          <div class="card" style="background:var(--card-soft);padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <strong style="font-size:13.5px;">Chapter Locking Rule</strong>
+              <span id="lock-status-label" class="badge badge-info">Not Activated</span>
+            </div>
+            <p class="muted" style="margin:0 0 10px;">
+              Set the <strong>last free chapter</strong> and <strong>one coin price</strong> for all subsequent locked chapters in that sequence.
+            </p>
+            <div class="grid-2">
+              <div class="field">
+                <label for="lock-last-free">Last Free Chapter #</label>
+                <input type="number" id="lock-last-free" min="0" value="3" />
+              </div>
+              <div class="field">
+                <label for="lock-coin-price">Price Per Locked Chapter (Coins)</label>
+                <input type="number" id="lock-coin-price" min="1" value="3" />
+              </div>
+            </div>
+            <button class="btn btn-gold btn-sm" id="save-lock-btn" onclick="activateChapterLocking()">Save Lock Rule</button>
+          </div>
+
+          <!-- Section A: Add Chapter -->
+          <div class="card" style="padding:14px;">
+            <h4 class="card-title" style="font-size:15px;">Add Chapter</h4>
+            <div class="add-chapter-grid">
+              <div>
+                <label for="chap-cover-input">Cover (JPG, PNG, WebP • Max 3MB)</label>
+                <div class="cover-drop" onclick="document.getElementById('chap-cover-input').click()">
+                  <img id="chap-cover-preview" class="hidden" alt="Chapter cover preview" />
+                  <div id="chap-cover-placeholder">
+                    <div style="font-size:20px;font-weight:700;">+</div>
+                    <div style="font-size:11px;font-weight:600;color:#475569;">Upload Cover</div>
+                    <div style="font-size:10px;color:#94a3b8;">JPG/PNG/WebP ≤3MB</div>
+                  </div>
+                </div>
+                <input type="file" id="chap-cover-input" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleChapterCover(event)" />
+              </div>
+
+              <div>
+                <div class="field">
+                  <label for="chap-title">Chapter Title</label>
+                  <input type="text" id="chap-title" placeholder="Enter chapter title..." />
+                </div>
+                <div class="field" style="margin-bottom:6px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <label for="chap-content" style="margin:0;">Chapter Content</label>
+                    <span id="chap-char-count" class="muted" style="font-size:11px;">0 / 5,000</span>
+                  </div>
+                  <textarea id="chap-content" maxlength="5000" placeholder="Write chapter text here..." oninput="updateChapCharCount()"></textarea>
+                </div>
+                <button class="btn btn-primary btn-sm" id="chap-save-btn" onclick="saveChapter()">Save Chapter</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section B: Vertical Chapter List -->
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:14px;" id="chap-count-heading">Chapters (0)</strong>
+            </div>
+            <div class="chapter-list" id="manager-chapter-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contracts & Third-Party Checkout -->
+      <div id="contracts-card" class="card hidden">
+        <h3 class="card-title">Writer Contracts & Monetization</h3>
+        <p class="muted">
+          Contract payouts and applications route through your third-party checkout link so bank details stay private.
+        </p>
+        <div class="field">
+          <label for="contract-link-input">Third-Party Checkout / Contract Link</label>
+          <input type="url" id="contract-link-input" placeholder="https://checkout.example.com/talevora-contract" />
+        </div>
+        <div class="row-gap">
+          <button class="btn btn-sm" onclick="saveContractLink()">Save Link</button>
+          <button class="btn btn-primary btn-sm" onclick="openContractCheckout()">Apply / Open Checkout</button>
+        </div>
+      </div>
+
+      <!-- Settings (Language, Nationality, Genres) -->
+      <div class="card">
+        <h3 class="card-title">Settings — Language & Localization</h3>
+        <p class="muted" style="margin-top:0;">
+          Interface language updates menus and layout direction (including RTL for Arabic). Original story prose stays in its author's language unless translated.
+        </p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="set-lang">Interface Language</label>
+            <select id="set-lang" onchange="changeLanguage(this.value)">
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="ar">العربية (RTL)</option>
+              <option value="es">Español</option>
+              <option value="yo">Yorùbá</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-nationality">Nationality / Currency Context</label>
+            <input type="text" id="set-nationality" placeholder="e.g., Nigeria (NGN)" onchange="saveNationality(this.value)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- PRIVATE PUBLISHER / ADMIN DASHBOARD (Strictly willoughbyadewalejudah@gmail.com) -->
+      <div id="publisher-admin-card" class="card hidden" style="border-color:#cbd5e1;background:#fcfdff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <span class="badge badge-info">PRIVATE PUBLISHER BOARD</span>
+            <h3 class="card-title" style="margin-top:6px;">Publisher Dashboard</h3>
+          </div>
+          <div class="pill coin-pill" style="font-size:14px;font-weight:800;">
+            <span>🪙</span>
+            <span>∞</span>
+          </div>
+        </div>
+
+        <div id="admin-lock-box" class="card" style="background:var(--card-soft);">
+          <label for="admin-pin-input">Enter Admin PIN to Unlock</label>
+          <div class="row-gap">
+            <input type="password" id="admin-pin-input" placeholder="Default: 2026" style="max-width:200px;" />
+            <button class="btn btn-dark btn-sm" onclick="unlockAdminBoard()">Unlock Board</button>
+          </div>
+        </div>
+
+        <div id="admin-unlocked-body" class="hidden">
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="stat-box">
+              <div class="stat-num" id="adm-pending-count">0</div>
+              <div class="stat-lbl">Pending Reviews & Requests</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="adm-published-count">0</div>
+              <div class="stat-lbl">Published Stories</div>
+            </div>
+          </div>
+
+          <h4 class="card-title" style="font-size:14.5px;">Review Queue (Stories, Chapters, Edits & Deletions)</h4>
+          <div id="admin-queue-list" style="margin-bottom:16px;"></div>
+
+          <h4 class="card-title" style="font-size:14.5px;">Security & PIN Settings</h4>
+          <div class="row-gap" style="margin-bottom:12px;">
+            <input type="password" id="new-admin-pin" placeholder="New Admin PIN / Passcode" style="max-width:220px;" />
+            <button class="btn btn-primary btn-sm" onclick="updateAdminPin()">Save New PIN</button>
+            <button class="btn btn-sm" onclick="lockAdminBoard()">Lock Board</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Story Reader Modal / Drawer View -->
+  <div id="reader-modal" class="auth-backdrop hidden" style="align-items:flex-start;padding-top:24px;">
+    <div class="auth-card" style="max-width:680px;">
+      <button class="auth-close" onclick="closeReader()">✕</button>
+      <div id="reader-content"></div>
+    </div>
+  </div>
+
+  <!-- White Sign-In & Post-Sign-In Cover Modal (Nationality & Language -> Genres -> Main App) -->
+  <div id="auth-modal" class="auth-backdrop hidden">
+    <div class="auth-card">
+      <button class="auth-close" onclick="closeAuthModal()">✕</button>
+
+      <div class="auth-header">
+        <div class="auth-logo-row">
+          <div class="ta-mark">Ta</div>
+          <span class="word">Talevora</span>
+        </div>
+        <div id="auth-subtitle" class="muted">Sign in to continue</div>
+      </div>
+
+      <!-- Post-Sign-In Cover Step A: Choose Nationality & Language -->
+      <div id="cover-step-nat-lang" class="hidden">
+        <div class="badge badge-info" style="margin-bottom:8px;">Step 1 • Nationality & Language</div>
+        <h3 class="card-title" style="font-size:16px;">Where are you from & what language do you prefer?</h3>
+        <div class="field">
+          <label for="ob-nationality">Nationality</label>
+          <input type="text" id="ob-nationality" placeholder="e.g., Nigeria" />
+        </div>
+        <div class="field">
+          <label for="ob-lang">Language</label>
+          <select id="ob-lang" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+            <option value="es">Español</option>
+            <option value="yo">Yorùbá</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="goCoverGenresStep()">Continue to Genres →</button>
+      </div>
+
+      <!-- Post-Sign-In Cover Step B: Choose Favourite Genres -->
+      <div id="cover-step-genres" class="hidden">
+        <div class="badge badge-info" style="margin-bottom:8px;">Step 2 • Favourite Genres</div>
+        <h3 class="card-title" style="font-size:16px;">What genres are you interested in?</h3>
+        <p class="muted" style="margin-top:0;">Pick your favourite genres before entering the main app:</p>
+        <div class="genre-chips" id="ob-genre-chips" style="margin-bottom:16px;"></div>
+        <div class="row-gap">
+          <button class="btn" style="flex:1;" onclick="showPostSignInCover()">← Back</button>
+          <button class="btn btn-primary" style="flex:2;" onclick="finishPostSignInCover()">Enter Main App →</button>
+        </div>
+      </div>
+
+      <!-- Sign-In Form -->
+      <div id="signin-panel">
+        <button class="social-btn" onclick="quickGoogleDemo('willoughbyadewalejudah@gmail.com', 'Admin Publisher')">
+          <span>G</span>
+          <span>Continue with Google (Admin)</span>
+        </button>
+
+        <div class="divider">OR</div>
+
+        <div class="field">
+          <input type="email" id="auth-email" placeholder="Enter your email" />
+        </div>
+        <div class="field">
+          <input type="text" id="auth-name" placeholder="Display name (optional)" />
+        </div>
+        <button class="btn btn-primary btn-block" onclick="submitEmailSignIn()">Continue with email</button>
+      </div>
+
+      <p class="muted" style="text-align:center;font-size:11.5px;margin:14px 0 0;">
+        By continuing, you agree to Talevora's Privacy & Terms.
+      </p>
+    </div>
+  </div>
+
+  <!-- Buy Coins Modal (Triggered when a non-admin taps a locked chapter / audio pack or buys coins) -->
+  <div id="buy-coins-modal" class="auth-backdrop hidden">
+    <div class="auth-card" style="max-width:400px;">
+      <button class="auth-close" onclick="closeBuyCoinsModal()">✕</button>
+      <div class="badge badge-lock" style="margin-bottom:8px;">Unlock With Coins</div>
+      <h3 class="card-title" id="buy-coins-title">Buy Coins</h3>
+      <p class="muted" id="buy-coins-desc">
+        Rate: 2 coins = ₦1,000. Purchased coins unlock locked chapters and audio packs.
+      </p>
+
+      <div class="card" style="background:var(--card-soft);padding:12px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong style="font-size:14px;">2 Coins Pack</strong>
+            <div class="muted" style="font-size:12px;">₦1,000 • Purchased coins</div>
+          </div>
+          <button class="btn btn-sm btn-gold" onclick="completeCoinPurchase(2)">Buy 2 Coins</button>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--card-soft);padding:12px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong style="font-size:14px;">6 Coins Pack</strong>
+            <div class="muted" style="font-size:12px;">₦3,000 • Purchased coins</div>
+          </div>
+          <button class="btn btn-sm btn-gold" onclick="completeCoinPurchase(6)">Buy 6 Coins</button>
+        </div>
+      </div>
+
+      <button class="btn btn-block" onclick="closeBuyCoinsModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- Gift Purchased Coins Modal -->
+  <div id="gift-modal" class="auth-backdrop hidden">
+    <div class="auth-card" style="max-width:380px;">
+      <button class="auth-close" onclick="closeGiftModal()">✕</button>
+      <h3 class="card-title">Gift Purchased Coins</h3>
+      <p class="muted">
+        Only <strong>purchased</strong> coins can be gifted toward author cash conversion. Free starter coins cannot become cashable money.
+      </p>
+      <div class="field">
+        <label for="gift-story-select">Recipient Story / Author</label>
+        <select id="gift-story-select"></select>
+      </div>
+      <div class="field">
+        <label for="gift-amount">Coins to Gift</label>
+        <input type="number" id="gift-amount" min="1" value="1" />
+      </div>
+      <button class="btn btn-gold btn-block" onclick="sendCoinGift()">Send Gift</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Bottom 5-Tab Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button class="nav-btn" id="nav-featured" onclick="switchTab('featured')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Featured</span>
+      </button>
+
+      <button class="nav-btn" id="nav-search" onclick="switchTab('search')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+        </svg>
+        <span>Search</span>
+      </button>
+
+      <button class="nav-btn" id="nav-library" onclick="switchTab('library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14" stroke-linecap="round"/>
+          <path d="M4 19a2 2 0 0 0 2 2h14" stroke-linecap="round"/>
+          <path d="M8 7h8M8 11h8" stroke-linecap="round"/>
+        </svg>
+        <span>Library</span>
+      </button>
+
+      <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6" stroke-linecap="round"/>
+        </svg>
+        <span>Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const ADMIN_EMAIL = "willoughbyadewalejudah@gmail.com";
+    const GUEST_FREE_CHAPTER_LIMIT = 3; // Chapters 1-3 free for guests; Chapter 4+ requires account
+    const STARTER_COINS = 7;
+    const AUDIO_TRIAL_MS = 24 * 60 * 60 * 1000;
+    const AUDIO_PACK_SIZE = 10;
+    const AUDIO_PACK_COIN_COST = 2; // 2 coins = ₦1,000 for 10 audio chapters
+    const GENRES = ["Fantasy", "LitRPG", "Romance", "Action", "Sci-Fi", "Drama"];
+    const UI_STRINGS = {
+      en: { homeTitle: "Talevora Catalog", homeSub: "Chapters 1–3 are free for guests. Chapter 4+ requires signing in.", dir: "ltr" },
+      fr: { homeTitle: "Catalogue Talevora", homeSub: "Les chapitres 1 à 3 sont gratuits. À partir du chapitre 4, connectez-vous.", dir: "ltr" },
+      ar: { homeTitle: "كتالوج تاليفورا", homeSub: "الفصول 1–3 مجانية للزوار. يتطلب الفصل 4 فأكثر تسجيل الدخول.", dir: "rtl" },
+      es: { homeTitle: "Catálogo Talevora", homeSub: "Los capítulos 1–3 son gratis. Desde el capítulo 4 se requiere cuenta.", dir: "ltr" },
+      yo: { homeTitle: "Katalogi Talevora", homeSub: "Orí 1–3 wà lọ́fẹ̀ẹ́ fún àlejò. Orí 4+ nílò ìforúkọsílẹ̀.", dir: "ltr" }
+    };
+
+    const STORAGE_KEY = "talevora_state_v2";
+
+    function defaultState() {
+      return {
+        currentUser: null,
+        users: {},
+        stories: [],
+        queue: [],
+        inbox: {},
+        adminPin: "2026",
+        adminUnlocked: false,
+        contractCheckoutUrl: "",
+        settings: {
+          language: "en",
+          nationality: ""
+        },
+        draftCoverDataUrl: "",
+        onboardingDraft: {
+          language: "en",
+          nationality: "",
+          genres: []
+        }
+      };
+    }
+
+    let state = loadState();
+    let activeTab = "home";
+    let activeSearchGenre = "";
+    let pendingAfterAuth = null;
+    let pendingAfterCoins = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, settings: { ...defaultState().settings, ...(parsed.settings || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function ensureUserRecord(email, displayName) {
+      const cleanEmail = email.trim().toLowerCase();
+      if (!state.users[cleanEmail]) {
+        const isAdm = cleanEmail === ADMIN_EMAIL.toLowerCase();
+        state.users[cleanEmail] = {
+          email: cleanEmail,
+          name: (displayName || cleanEmail.split("@")[0]).trim(),
+          firstLoginAt: Date.now(),
+          onboardingDone: false,
+          coins: {
+            starter: isAdm ? 0 : STARTER_COINS,
+            purchased: 0,
+            gifted: 0
+          },
+          unlockedChapters: {},
+          audioPacks: {},
+          offlineStoryIds: [],
+          recentReads: [],
+          language: state.settings.language || "en",
+          nationality: state.settings.nationality || "",
+          genres: []
+        };
+      }
+      return state.users[cleanEmail];
+    }
+
+    function getCurrentUser() {
+      if (!state.currentUser) return null;
+      return state.users[state.currentUser] || null;
+    }
+
+    function isAdminUser(user) {
+      return Boolean(user && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
+
+    function totalCoins(user) {
+      if (!user) return 0;
+      if (isAdminUser(user)) return Infinity;
+      return (user.coins.starter || 0) + (user.coins.purchased || 0) + (user.coins.gifted || 0);
+    }
+
+    function spendCoins(user, amount) {
+      if (!user) return false;
+      if (isAdminUser(user)) return true; // Everything is free for Admin
+      const avail = totalCoins(user);
+      if (avail < amount) return false;
+      let rem = amount;
+      const sUsed = Math.min(user.coins.starter, rem);
+      user.coins.starter -= sUsed;
+      rem -= sUsed;
+
+      const gUsed = Math.min(user.coins.gifted, rem);
+      user.coins.gifted -= gUsed;
+      rem -= gUsed;
+
+      const pUsed = Math.min(user.coins.purchased, rem);
+      user.coins.purchased -= pUsed;
+      rem -= pUsed;
+
+      return rem === 0;
+    }
+
+    function hasActiveAudioTrial(user) {
+      if (!user) return false;
+      if (isAdminUser(user)) return true;
+      if (!user.firstLoginAt) return false;
+      return (Date.now() - user.firstLoginAt) <= AUDIO_TRIAL_MS;
+    }
+
+    function hasAudioAccess(user, storyId, chapterNumber) {
+      if (!user) return false;
+      if (isAdminUser(user)) return true;
+      if (hasActiveAudioTrial(user)) return true;
+      const packIdx
