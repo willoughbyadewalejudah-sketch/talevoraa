@@ -1,0 +1,2845 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talevora — Web Novel Publishing Platform & Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter for UI, Lora & Merriweather for novel reading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'Merriweather', 'Georgia', 'serif'],
+          },
+          colors: {
+            void: {
+              950: '#07080d',
+              900: '#0d1019',
+              850: '#121623',
+              800: '#181d2e',
+              700: '#232a42',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0d1019; }
+    ::-webkit-scrollbar-thumb { background: #262e47; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Immersive Reader Themes */
+    .reader-dark { background-color: #090b11; color: #e2e8f0; }
+    .reader-sepia { background-color: #f5eedc; color: #362921; }
+    .reader-light { background-color: #ffffff; color: #1e293b; }
+  </style>
+</head>
+<body class="bg-void-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col pb-20 md:pb-0 selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- TOP HEADER BAR                                            -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-void-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button onclick="switchPortal('reader')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-void-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-400 bg-clip-text text-transparent">Talevora</span>
+            <span class="hidden sm:inline-block text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold">Publishing</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Desktop Portal Switcher -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-void-900 p-1 rounded-2xl border border-slate-800">
+        <button id="desk-nav-reader" onclick="switchPortal('reader')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-void-950 transition">
+          📖 Reader Portal
+        </button>
+        <button id="desk-nav-author" onclick="switchPortal('author')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition">
+          ✍️ Author Studio
+        </button>
+        <button id="desk-nav-inbox" onclick="switchPortal('inbox')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <span>✉️ Inbox</span>
+          <span id="desk-inbox-badge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold">0</span>
+        </button>
+        <button id="desk-nav-profile" onclick="switchPortal('profile')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition">
+          👤 Profile
+        </button>
+        <button id="desk-nav-admin" onclick="openAdminGate()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-amber-400 hover:bg-amber-500/10 transition flex items-center gap-1">
+          <span>🛡️ Admin Board</span>
+          <span id="desk-queue-badge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-void-950 text-[10px] font-extrabold">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Cloud Sync Status + Quick Backup -->
+      <div class="flex items-center gap-2">
+        <button onclick="openFirebaseSetupModal()" id="cloud-status-btn" class="px-3 py-1.5 rounded-xl bg-void-900 hover:bg-void-800 border border-slate-700/80 text-xs font-semibold flex items-center gap-1.5 transition" title="Configure Live Firebase Sync">
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="cloud-label" class="text-slate-300">Demo Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- PORTAL 1: READER PORTAL (STORIES & CHAPTERS)              -->
+  <!-- ========================================================= -->
+  <main id="portal-reader" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-void-800 via-void-900 to-void-950 border border-slate-800 p-6 sm:p-8 mb-6 shadow-2xl">
+      <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-3">
+            <span>✦ Original Serialized Web Novels • All Genres</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+            Discover Worlds Worth Losing Sleep Over
+          </h1>
+          <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+            Read serialized LitRPG, Progression Fantasy, Enemies-to-Lovers, Sci-Fi, and Mystery thrillers—or switch to Author Studio to publish your own series.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5 mt-4">
+            <button onclick="switchPortal('author')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-xs sm:text-sm transition">
+              ✍️ Start Writing
+            </button>
+            <button onclick="openWriterAppModal()" class="px-4 py-2 rounded-xl bg-void-800 hover:bg-void-700 border border-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition">
+              📝 Apply as Verified Writer
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Input -->
+        <div class="w-full lg:w-80 shrink-0">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+            <input
+              id="reader-search-input"
+              type="text"
+              oninput="handleReaderSearch(this.value)"
+              placeholder="Search title, author, genre..."
+              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-void-950 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Genre Filter Strip -->
+    <section class="mb-6">
+      <div id="reader-genre-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Section Header -->
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="reader-section-title" class="text-lg font-bold text-white">All Published Stories</h2>
+      <span id="reader-story-count" class="text-xs font-medium text-slate-400">0 stories</span>
+    </div>
+
+    <!-- Stories Grid -->
+    <section id="reader-stories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Story cards -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="reader-empty-state" class="hidden text-center py-16 px-4 rounded-3xl bg-void-900/70 border border-slate-800">
+      <div class="text-3xl mb-2">📚</div>
+      <h3 class="text-base font-bold text-white mb-1">No stories found</h3>
+      <p class="text-xs text-slate-400 mb-4">Try clearing your search or switching to "All" genres.</p>
+      <button onclick="resetReaderFilters()" class="px-4 py-2 rounded-xl bg-amber-500 text-void-950 font-bold text-xs">Reset Filters</button>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- PORTAL 2: AUTHOR STUDIO (DRAFTS, GEMINI AI & CONTRACTS)   -->
+  <!-- ========================================================= -->
+  <main id="portal-author" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <!-- Author Top Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="author-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">Author Workspace</span>
+          <span class="text-xs text-slate-400">Pen Name: <strong id="author-pen-display" class="text-white">Kaelen Vance</strong></span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Talevora Author Studio</h1>
+        <p class="text-xs sm:text-sm text-slate-400">Draft chapters with Gemini AI, submit to the Admin Review Queue, and apply for book contracts.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openWriterAppModal()" class="px-3.5 py-2 rounded-xl bg-void-800 hover:bg-void-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+          📝 Writer Application
+        </button>
+        <button onclick="openContractAppModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-bold text-emerald-300 transition">
+          📜 Apply for Book Contract
+        </button>
+      </div>
+    </div>
+
+    <!-- Author Sub-Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-6">
+      <button id="auth-tab-btn-editor" onclick="switchAuthorTab('editor')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-void-950 whitespace-nowrap">
+        ✨ AI Chapter Drafter &amp; Editor
+      </button>
+      <button id="auth-tab-btn-series" onclick="switchAuthorTab('series')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap">
+        + New Story Series
+      </button>
+      <button id="auth-tab-btn-drafts" onclick="switchAuthorTab('drafts')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap">
+        🗂️ My Drafts &amp; Submissions (<span id="author-drafts-count">0</span>)
+      </button>
+      <button id="auth-tab-btn-contracts" onclick="switchAuthorTab('contracts')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap">
+        📜 My Contracts (<span id="author-contracts-count">0</span>)
+      </button>
+    </div>
+
+    <!-- AUTHOR TAB 1: GEMINI AI CO-AUTHOR & CHAPTER DRAFTER -->
+    <div id="author-tab-editor" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Gemini AI Generator Controls -->
+      <div class="lg:col-span-5">
+        <div class="p-5 rounded-3xl bg-void-900 border border-slate-800 space-y-3.5">
+          <div class="flex items-center gap-2.5 pb-2 border-b border-slate-800">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold">✦</div>
+            <div>
+              <h2 class="text-sm font-bold text-white">Gemini AI Story Co-Author</h2>
+              <p class="text-[11px] text-slate-400">Generate chapters across all genres</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Select Series</label>
+            <select id="studio-series-select" onchange="onStudioSeriesChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Genre Rules</label>
+            <select id="studio-genre-select" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="LitRPG">LitRPG (Status Windows, Skills, Level-Ups)</option>
+              <option value="Progression Fantasy">Progression Fantasy (Realms, Cultivation, Sects)</option>
+              <option value="Enemies-to-Lovers">Enemies-to-Lovers (Sharp Banter, Slow-Burn)</option>
+              <option value="Sci-Fi">Sci-Fi (Cyberpunk, Starships, Tech Lore)</option>
+              <option value="Mystery">Mystery (Clues, Investigation, Twists)</option>
+              <option value="Romance">Romance (Emotional Chemistry, Heartbeat Moments)</option>
+              <option value="Drama">Drama (High Stakes, Character Conflict)</option>
+              <option value="Fantasy">Fantasy (Magic Systems, Kingdoms, Myth)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">World &amp; Character Lore</label>
+            <textarea id="studio-lore-input" rows="2" placeholder="Character names, power rules, tone..." class="w-full px-3.5 py-2 rounded-xl bg-void-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Chapter Scene Beats / Prompt</label>
+            <textarea id="studio-prompt-input" rows="3" placeholder="Describe what happens in this chapter..." class="w-full px-3.5 py-2 rounded-xl bg-void-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Tone</label>
+              <select id="studio-tone-select" class="w-full px-3 py-2 rounded-xl bg-void-950 border border-slate-700 text-xs text-white">
+                <option value="Cinematic & Immersive">Cinematic</option>
+                <option value="Fast-Paced & Action-Heavy">Action-Heavy</option>
+                <option value="Witty & Banter-Driven">Witty &amp; Banter</option>
+                <option value="Dark & Gritty">Dark &amp; Gritty</option>
+                <option value="Emotional & Poetic">Emotional</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Length</label>
+              <select id="studio-length-select" class="w-full px-3 py-2 rounded-xl bg-void-950 border border-slate-700 text-xs text-white">
+                <option value="Medium (~700 words)">Standard (~700w)</option>
+                <option value="Short (~400 words)">Short (~400w)</option>
+                <option value="Long (~1,200 words)">Extended (~1,200w)</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="rounded-xl bg-void-950 border border-slate-800 px-3 py-2">
+            <summary class="text-[11px] font-semibold text-slate-400 cursor-pointer">
+              🔑 Google AI Studio API Key (Required on GitHub Pages)
+            </summary>
+            <div class="mt-2 space-y-1.5">
+              <input id="gemini-api-key-input" type="password" onchange="saveLocalApiKey(this.value)" placeholder="Paste AIza... key from aistudio.google.com" class="w-full px-3 py-2 rounded-lg bg-void-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+              <p class="text-[10px] text-slate-500">Stored only in your browser for calling Gemini directly.</p>
+            </div>
+          </details>
+
+          <button id="btn-gemini-draft" onclick="draftWithGemini()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-void-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition">
+            ✨ Draft Chapter with Gemini AI
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Draft Editor & Submission Controls -->
+      <div class="lg:col-span-7">
+        <div class="p-5 rounded-3xl bg-void-900 border border-slate-800 flex flex-col h-full">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm sm:text-base font-bold text-white">Chapter Manuscript Editor</h2>
+            <span id="draft-word-badge" class="text-xs px-2.5 py-1 rounded-full bg-void-800 text-slate-400">0 words</span>
+          </div>
+
+          <input type="hidden" id="draft-editing-id" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Chapter #</label>
+              <input id="draft-chapter-num" type="number" min="1" value="1" class="w-full px-3 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Chapter Title</label>
+              <input id="draft-chapter-title" type="text" placeholder="e.g., Chapter 3: The Obsidian Sanctum" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col mb-4">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Chapter Content</label>
+            <textarea id="draft-chapter-content" oninput="updateDraftWordCount()" rows="13" placeholder="Write your chapter here or generate a draft with Gemini AI on the left..." class="w-full flex-1 px-4 py-3 rounded-2xl bg-void-950 border border-slate-700 text-sm sm:text-base font-serif leading-relaxed text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+            <button onclick="clearDraftEditor()" class="px-3.5 py-2.5 rounded-xl bg-void-800 hover:bg-void-700 text-xs font-semibold text-slate-300">
+              Clear
+            </button>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="saveAuthorDraft('draft')" class="px-4 py-2.5 rounded-xl bg-void-800 hover:bg-void-700 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200 transition">
+                💾 Save Draft
+              </button>
+              <button onclick="saveAuthorDraft('pending_review')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition">
+                📤 Submit to Admin Review Queue
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTHOR TAB 2: CREATE NEW STORY SERIES -->
+    <div id="author-tab-series" class="hidden max-w-2xl mx-auto">
+      <div class="p-6 rounded-3xl bg-void-900 border border-slate-800 space-y-4">
+        <h2 class="text-lg font-extrabold text-white">Create a New Story Series</h2>
+        <p class="text-xs text-slate-400">Your new series will appear in the library immediately, and chapters you submit will route through the Admin Review Queue.</p>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Series Title *</label>
+          <input id="new-series-title" type="text" placeholder="e.g., Echoes of the Crimson Throne" class="w-full px-4 py-3 rounded-xl bg-void-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Genre *</label>
+            <select id="new-series-genre" class="w-full px-4 py-3 rounded-xl bg-void-950 border border-slate-700 text-sm text-white">
+              <option value="LitRPG">LitRPG</option>
+              <option value="Progression Fantasy">Progression Fantasy</option>
+              <option value="Enemies-to-Lovers">Enemies-to-Lovers</option>
+              <option value="Sci-Fi">Sci-Fi</option>
+              <option value="Mystery">Mystery</option>
+              <option value="Romance">Romance</option>
+              <option value="Drama">Drama</option>
+              <option value="Fantasy">Fantasy</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Cover Gradient</label>
+            <select id="new-series-theme" class="w-full px-4 py-3 rounded-xl bg-void-950 border border-slate-700 text-sm text-white">
+              <option value="from-amber-500 via-orange-600 to-rose-700">Solar Gold &amp; Crimson</option>
+              <option value="from-indigo-500 via-purple-600 to-slate-900">Astral Violet &amp; Void</option>
+              <option value="from-rose-500 via-pink-600 to-purple-800">Velvet Rose &amp; Dusk</option>
+              <option value="from-cyan-500 via-blue-600 to-slate-900">Cyber Neon &amp; Abyss</option>
+              <option value="from-emerald-500 via-teal-700 to-slate-900">Emerald Jade &amp; Mist</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Synopsis / Blurb *</label>
+          <textarea id="new-series-synopsis" rows="3" placeholder="Write a compelling hook for readers..." class="w-full px-4 py-3 rounded-xl bg-void-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">World Bible / Character Notes</label>
+          <textarea id="new-series-lore" rows="2" placeholder="Saved automatically for AI consistency..." class="w-full px-4 py-3 rounded-xl bg-void-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+
+        <button onclick="createNewSeries()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-sm transition">
+          Create Series
+        </button>
+      </div>
+    </div>
+
+    <!-- AUTHOR TAB 3: MY DRAFTS & REVIEW STATUS -->
+    <div id="author-tab-drafts" class="hidden space-y-3">
+      <div id="author-drafts-list" class="space-y-3"></div>
+    </div>
+
+    <!-- AUTHOR TAB 4: MY CONTRACT APPLICATIONS -->
+    <div id="author-tab-contracts" class="hidden space-y-3">
+      <div id="author-contracts-list" class="space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- PORTAL 3: INBOX MESSAGES & NOTIFICATIONS                  -->
+  <!-- ========================================================= -->
+  <main id="portal-inbox" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-800">
+      <div>
+        <h1 class="text-2xl font-extrabold text-white">Inbox Messages</h1>
+        <p class="text-xs sm:text-sm text-slate-400">Editorial decisions, contract updates, and direct messages with the Talevora Team.</p>
+      </div>
+      <button onclick="openComposeMessageModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-xs sm:text-sm transition">
+        ✉️ New Message
+      </button>
+    </div>
+
+    <div id="inbox-messages-list" class="space-y-3">
+      <!-- Populated dynamically -->
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- PORTAL 4: READER PROFILE, BOOKMARKS & HISTORY             -->
+  <!-- ========================================================= -->
+  <main id="portal-profile" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Profile Card -->
+    <section class="p-6 rounded-3xl bg-void-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div id="profile-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-void-950 font-extrabold text-2xl flex items-center justify-center shrink-0">
+          K
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="profile-name-display" class="text-xl font-extrabold text-white">Kaelen Vance</h1>
+            <span id="profile-role-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Verified Author</span>
+          </div>
+          <p id="profile-bio-display" class="text-xs sm:text-sm text-slate-400 mt-1">Avid LitRPG &amp; Progression Fantasy reader and Talevora creator.</p>
+        </div>
+      </div>
+
+      <button onclick="openEditProfileModal()" class="px-4 py-2.5 rounded-xl bg-void-800 hover:bg-void-700 border border-slate-700 text-xs font-bold text-slate-200 transition self-start sm:self-center">
+        Edit Profile
+      </button>
+    </section>
+
+    <!-- Bookmarks & Reading History Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class="p-5 rounded-3xl bg-void-900 border border-slate-800">
+        <h2 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+          <span>🔖 Bookmarked Series</span>
+          <span id="profile-bookmarks-count" class="text-xs px-2 py-0.5 rounded-full bg-void-800 text-amber-400">0</span>
+        </h2>
+        <div id="profile-bookmarks-list" class="space-y-2.5"></div>
+      </section>
+
+      <section class="p-5 rounded-3xl bg-void-900 border border-slate-800">
+        <h2 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+          <span>🕒 Recent Reading History</span>
+        </h2>
+        <div id="profile-history-list" class="space-y-2.5"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- PORTAL 5: ADMIN BOARD (ALL 8 GOVERNANCE & STUDIO MODULES) -->
+  <!-- ========================================================= -->
+  <main id="portal-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <!-- Admin Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-800">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Admin Session Unlocked</span>
+          <span id="admin-db-mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-void-800 text-slate-300 border border-slate-700">Local Demo Mode</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">Talevora Admin Command Board</h1>
+        <p class="text-xs sm:text-sm text-slate-400">Review submissions, publish directly, manage writer &amp; contract applications, audit moderation logs, and configure cloud sync.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openFirebaseSetupModal()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-xs font-bold text-sky-300 transition">
+          ☁️ Cloud Sync Setup
+        </button>
+        <button onclick="exportAllDataJson()" class="px-3 py-2 rounded-xl bg-void-800 hover:bg-void-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+          ⬇ Export JSON
+        </button>
+        <label class="cursor-pointer px-3 py-2 rounded-xl bg-void-800 hover:bg-void-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+          ⬆ Import JSON
+          <input type="file" accept=".json" onchange="importAllDataJson(event)" class="hidden" />
+        </label>
+        <button onclick="openChangePinModal()" class="px-3 py-2 rounded-xl bg-void-800 hover:bg-void-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+          🔑 PIN
+        </button>
+        <button onclick="lockAdminBoard()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-300 transition">
+          Lock
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Metrics Row -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+      <div class="p-4 rounded-2xl bg-void-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Published Stories / Chs</div>
+        <div id="admin-stat-stories" class="text-xl sm:text-2xl font-extrabold text-white mt-1">0 / 0</div>
+      </div>
+      <div class="p-4 rounded-2xl bg-void-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Review Queue Pending</div>
+        <div id="admin-stat-queue" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-1">0</div>
+      </div>
+      <div class="p-4 rounded-2xl bg-void-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Writer &amp; Contract Apps</div>
+        <div id="admin-stat-apps" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">0</div>
+      </div>
+      <div class="p-4 rounded-2xl bg-void-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Moderation Audit Logs</div>
+        <div id="admin-stat-logs" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-1">0</div>
+      </div>
+    </div>
+
+    <!-- Admin Module Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-6 border-b border-slate-800">
+      <button id="adm-tab-queue" onclick="switchAdminModule('queue')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-void-950 whitespace-nowrap">
+        📥 Review Queue (<span id="adm-badge-queue">0</span>)
+      </button>
+      <button id="adm-tab-direct" onclick="switchAdminModule('direct')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap">
+        ⚡ Direct AI Publish
+      </button>
+      <button id="adm-tab-catalog" onclick="switchAdminModule('catalog')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap">
+        📚 Stories &amp; Moderation
+      </button>
+      <button id="adm-tab-writers" onclick="switchAdminModule('writers')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap">
+        ✍️ Writer Apps (<span id="adm-badge-writers">0</span>)
+      </button>
+      <button id="adm-tab-contracts" onclick="switchAdminModule('contracts')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap">
+        📜 Contracts (<span id="adm-badge-contracts">0</span>)
+      </button>
+      <button id="adm-tab-audit" onclick="switchAdminModule('audit')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap">
+        🛡️ Approval Records
+      </button>
+      <button id="adm-tab-messages" onclick="switchAdminModule('messages')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap">
+        ✉️ Admin Dispatch
+      </button>
+    </div>
+
+    <!-- ADMIN MODULE 1: REVIEW QUEUE -->
+    <div id="admin-mod-queue" class="space-y-4">
+      <div id="admin-queue-list" class="space-y-4"></div>
+    </div>
+
+    <!-- ADMIN MODULE 2: DIRECT AI PUBLISH (BYPASSES QUEUE) -->
+    <div id="admin-mod-direct" class="hidden max-w-3xl mx-auto">
+      <div class="p-6 rounded-3xl bg-void-900 border border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Direct Admin AI Generator &amp; Instant Publisher</h2>
+            <p class="text-xs text-slate-400">Generate or paste a chapter as Admin and publish immediately to the live library.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Target Series</label>
+            <select id="admin-direct-series" onchange="onAdminDirectSeriesChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Chapter #</label>
+            <input id="admin-direct-num" type="number" min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">AI Prompt / Chapter Beats</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="admin-direct-prompt" type="text" placeholder="e.g., Write an intense dungeon boss battle where Kael unlocks Shadow Step..." class="flex-1 px-4 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white" />
+            <button id="btn-admin-direct-ai" onclick="adminDirectGenerate()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-xs sm:text-sm whitespace-nowrap">
+              ✨ Generate with Gemini
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Chapter Title</label>
+          <input id="admin-direct-title" type="text" placeholder="Chapter Title" class="w-full px-4 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Chapter Content</label>
+          <textarea id="admin-direct-content" rows="10" placeholder="Chapter prose..." class="w-full px-4 py-3 rounded-2xl bg-void-950 border border-slate-700 text-sm font-serif text-slate-100"></textarea>
+        </div>
+
+        <button onclick="adminDirectPublish()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-void-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20">
+          🚀 Approve &amp; Publish Live Immediately
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN MODULE 3: STORIES CATALOG & CHAPTER MODERATION -->
+    <div id="admin-mod-catalog" class="hidden space-y-4">
+      <div id="admin-catalog-list" class="space-y-4"></div>
+    </div>
+
+    <!-- ADMIN MODULE 4: WRITER APPLICATIONS -->
+    <div id="admin-mod-writers" class="hidden space-y-4">
+      <div id="admin-writers-list" class="space-y-3"></div>
+    </div>
+
+    <!-- ADMIN MODULE 5: CONTRACT APPLICATIONS -->
+    <div id="admin-mod-contracts" class="hidden space-y-4">
+      <div id="admin-contracts-list" class="space-y-3"></div>
+    </div>
+
+    <!-- ADMIN MODULE 6: STORY MODERATION & APPROVAL RECORDS -->
+    <div id="admin-mod-audit" class="hidden space-y-3">
+      <div id="admin-audit-list" class="space-y-2.5"></div>
+    </div>
+
+    <!-- ADMIN MODULE 7: ADMIN INBOX DISPATCH -->
+    <div id="admin-mod-messages" class="hidden max-w-2xl mx-auto">
+      <div class="p-6 rounded-3xl bg-void-900 border border-slate-800 space-y-4">
+        <h2 class="text-lg font-extrabold text-white">Send Official Admin Message</h2>
+        <p class="text-xs text-slate-400">Deliver editorial notices, contract terms, or direct replies to users' Inboxes.</p>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Recipient Name / Pen Name</label>
+          <input id="admin-msg-recipient" type="text" value="Kaelen Vance" class="w-full px-4 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Subject</label>
+          <input id="admin-msg-subject" type="text" placeholder="e.g., Editorial Feedback & Featured Placement" class="w-full px-4 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Message Body</label>
+          <textarea id="admin-msg-body" rows="4" placeholder="Write your message..." class="w-full px-4 py-3 rounded-xl bg-void-950 border border-slate-700 text-sm text-white"></textarea>
+        </div>
+        <button onclick="sendAdminDispatch()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-sm">
+          Send Official Notice
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR                              -->
+  <!-- ========================================================= -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-void-950/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5 flex items-center justify-around">
+    <button id="mob-nav-reader" onclick="switchPortal('reader')" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-amber-400">
+      <span class="text-base">📖</span>
+      <span class="text-[10px] font-bold">Read</span>
+    </button>
+    <button id="mob-nav-author" onclick="switchPortal('author')" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400">
+      <span class="text-base">✍️</span>
+      <span class="text-[10px] font-semibold">Write</span>
+    </button>
+    <button id="mob-nav-inbox" onclick="switchPortal('inbox')" class="relative flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400">
+      <span class="text-base">✉️</span>
+      <span class="text-[10px] font-semibold">Inbox</span>
+      <span id="mob-inbox-badge" class="hidden absolute top-0.5 right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+    </button>
+    <button id="mob-nav-profile" onclick="switchPortal('profile')" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400">
+      <span class="text-base">👤</span>
+      <span class="text-[10px] font-semibold">Profile</span>
+    </button>
+    <button id="mob-nav-admin" onclick="openAdminGate()" class="relative flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400">
+      <span class="text-base">🛡️</span>
+      <span class="text-[10px] font-semibold">Admin</span>
+      <span id="mob-queue-badge" class="hidden absolute top-0.5 right-1 w-4 h-4 rounded-full bg-amber-500 text-void-950 text-[9px] font-extrabold flex items-center justify-center">0</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MODALS: STORY DETAILS, READER, APPLICATIONS, FIREBASE     -->
+  <!-- ========================================================= -->
+
+  <!-- 1. Story Details & Chapters Modal -->
+  <div id="modal-story-detail" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-void-900 border border-slate-800 w-full max-w-2xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl">
+      <div id="detail-banner" class="relative p-6 sm:p-8 bg-gradient-to-br from-amber-500 via-orange-600 to-rose-700">
+        <button onclick="closeModal('modal-story-detail')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">✕</button>
+        <div class="flex items-center gap-2 mb-2">
+          <span id="detail-genre" class="px-3 py-1 rounded-full bg-black/35 text-white text-xs font-bold uppercase">Genre</span>
+          <span id="detail-contract-badge" class="hidden px-3 py-1 rounded-full bg-emerald-500/80 text-void-950 text-xs font-extrabold">★ Contracted Exclusive</span>
+        </div>
+        <h2 id="detail-title" class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">Story Title</h2>
+        <p id="detail-author" class="text-sm text-white/85 mt-1">by Author</p>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <div class="flex items-center gap-2">
+          <button id="detail-read-first-btn" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-sm transition">
+            Start Reading
+          </button>
+          <button id="detail-bookmark-btn" class="px-4 py-3 rounded-xl bg-void-800 hover:bg-void-700 border border-slate-700 text-sm font-bold text-slate-200 transition">
+            🔖 Bookmark
+          </button>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Synopsis</h3>
+          <p id="detail-synopsis" class="text-sm text-slate-300 leading-relaxed whitespace-pre-line"></p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Published Chapters</h3>
+            <span id="detail-ch-count" class="text-xs text-amber-400 font-semibold">0 Chapters</span>
+          </div>
+          <div id="detail-chapters-container" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Immersive Chapter Reader Modal -->
+  <div id="modal-chapter-reader" class="hidden fixed inset-0 z-50 reader-dark flex flex-col overflow-hidden transition-colors duration-200">
+    <div class="border-b border-current/10 px-4 h-14 flex items-center justify-between gap-2 shrink-0 backdrop-blur-md">
+      <button onclick="closeModal('modal-chapter-reader'); document.getElementById('reader-toc-box').classList.add('hidden');" class="px-3 py-1.5 rounded-xl bg-current/10 hover:bg-current/15 text-xs sm:text-sm font-semibold">
+        ← Back
+      </button>
+      <div class="text-center truncate px-2">
+        <div id="reader-top-series" class="text-[11px] opacity-70 truncate">Series</div>
+        <div id="reader-top-chapter" class="text-xs sm:text-sm font-bold truncate">Chapter</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="cycleReaderFont()" class="px-2.5 py-1.5 rounded-lg bg-current/10 text-xs font-bold" title="Font Size">Aa</button>
+        <button onclick="cycleReaderTheme()" class="px-2.5 py-1.5 rounded-lg bg-current/10 text-xs font-bold" title="Theme">◐</button>
+        <button onclick="document.getElementById('reader-toc-box').classList.toggle('hidden')" class="px-2.5 py-1.5 rounded-lg bg-current/10 text-xs font-bold" title="Chapters">☰</button>
+      </div>
+    </div>
+
+    <div id="reader-toc-box" class="hidden border-b border-current/10 bg-black/25 backdrop-blur-md px-4 py-3 max-h-56 overflow-y-auto shrink-0">
+      <div class="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5" id="reader-toc-items"></div>
+    </div>
+
+    <div id="reader-scroll-body" class="flex-1 overflow-y-auto px-4 sm:px-6 py-8 sm:py-12">
+      <article class="max-w-2xl mx-auto">
+        <header class="mb-8 pb-5 border-b border-current/10">
+          <div id="reader-body-badge" class="text-xs font-bold uppercase tracking-widest text-amber-500 mb-2">Chapter 1</div>
+          <h1 id="reader-body-title" class="text-2xl sm:text-3xl font-extrabold font-serif leading-snug">Title</h1>
+        </header>
+        <div id="reader-body-paragraphs" class="font-serif text-base sm:text-lg leading-relaxed space-y-5"></div>
+        <div class="mt-12 pt-8 border-t border-current/10 flex items-center justify-between gap-4">
+          <button id="reader-btn-prev" onclick="stepReaderChapter(-1)" class="flex-1 py-3.5 px-4 rounded-2xl bg-current/10 disabled:opacity-30 font-semibold text-sm">← Previous</button>
+          <button id="reader-btn-next" onclick="stepReaderChapter(1)" class="flex-1 py-3.5 px-4 rounded-2xl bg-amber-500 text-void-950 disabled:opacity-30 font-extrabold text-sm">Next Chapter →</button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 3. Writer Application Modal -->
+  <div id="modal-writer-app" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-void-900 border border-slate-800 w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-white">Apply to Become a Verified Writer</h2>
+        <button onclick="closeModal('modal-writer-app')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Verified writers receive an official badge and eligibility for Talevora publishing contracts.</p>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Pen Name *</label>
+        <input id="wapp-pen-name" type="text" placeholder="Your author pen name" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Primary Genres *</label>
+        <input id="wapp-genres" type="text" placeholder="e.g., LitRPG, Progression Fantasy, Romance" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Story Pitch / Writing Sample *</label>
+        <textarea id="wapp-sample" rows="4" placeholder="Paste a short scene or pitch your upcoming web novel..." class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white"></textarea>
+      </div>
+      <button onclick="submitWriterApplication()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-sm">
+        Submit Writer Application
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. Contract Application Modal -->
+  <div id="modal-contract-app" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-void-900 border border-slate-800 w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-white">Apply for a Talevora Book Contract</h2>
+        <button onclick="closeModal('modal-contract-app')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Submit your series for official Talevora monetization, featured placement, and editorial support.</p>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Select Series *</label>
+        <select id="capp-series-select" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white"></select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Contract Tier</label>
+        <select id="capp-tier" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white">
+          <option value="Exclusive Digital Publishing">Exclusive Digital Publishing (70% Royalty + Featured Shelf)</option>
+          <option value="Non-Exclusive Distribution">Non-Exclusive Distribution (50% Royalty)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Planned Release Schedule &amp; Outline *</label>
+        <textarea id="capp-notes" rows="3" placeholder="e.g., 5 chapters per week, 120-chapter planned Arc 1..." class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white"></textarea>
+      </div>
+      <button onclick="submitContractApplication()" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-void-950 font-extrabold text-sm">
+        Submit Contract Application
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. Compose Inbox Message Modal -->
+  <div id="modal-compose-msg" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-void-900 border border-slate-800 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-white">Message Talevora Editorial Team</h2>
+        <button onclick="closeModal('modal-compose-msg')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Subject</label>
+        <input id="user-msg-subject" type="text" placeholder="e.g., Question about my chapter review" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Message</label>
+        <textarea id="user-msg-body" rows="4" placeholder="Write your message to the Admin Board..." class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white"></textarea>
+      </div>
+      <button onclick="sendUserInboxMessage()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-sm">
+        Send Message
+      </button>
+    </div>
+  </div>
+
+  <!-- 6. Edit Reader/Author Profile Modal -->
+  <div id="modal-edit-profile" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-void-900 border border-slate-800 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-white">Edit Profile</h2>
+        <button onclick="closeModal('modal-edit-profile')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Display Name / Pen Name</label>
+        <input id="edit-prof-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Bio</label>
+        <textarea id="edit-prof-bio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white"></textarea>
+      </div>
+      <button onclick="saveProfileChanges()" class="w-full py-3 rounded-2xl bg-amber-500 text-void-950 font-extrabold text-sm">
+        Save Profile
+      </button>
+    </div>
+  </div>
+
+  <!-- 7. Admin Passcode Gate Modal -->
+  <div id="modal-admin-gate" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-void-900 border border-slate-800 w-full max-w-md rounded-3xl p-6 shadow-2xl">
+      <h2 class="text-xl font-extrabold text-white">Talevora Admin Board</h2>
+      <p class="text-xs text-slate-400 mt-1 mb-4">Enter your Admin PIN to access review queues, moderation logs, and direct publishing.</p>
+      <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 mb-4">
+        Default PIN: <strong class="font-mono text-amber-400">2026</strong>
+      </div>
+      <input id="admin-pin-field" type="password" inputmode="numeric" onkeydown="if(event.key==='Enter') checkAdminPin()" placeholder="Enter PIN" class="w-full px-4 py-3 rounded-xl bg-void-950 border border-slate-700 text-center text-lg tracking-widest font-mono text-white mb-4 focus:outline-none focus:border-amber-500" />
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-admin-gate')" class="flex-1 py-2.5 rounded-xl bg-void-800 text-sm font-semibold text-slate-300">Cancel</button>
+        <button onclick="checkAdminPin()" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-void-950 font-extrabold text-sm">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Change Admin PIN Modal -->
+  <div id="modal-change-pin" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-void-900 border border-slate-800 w-full max-w-sm rounded-3xl p-6 space-y-4">
+      <h2 class="text-lg font-extrabold text-white">Change Admin PIN</h2>
+      <input id="new-pin-field" type="text" placeholder="New PIN (min 4 characters)" class="w-full px-4 py-3 rounded-xl bg-void-950 border border-slate-700 text-sm text-white" />
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-change-pin')" class="flex-1 py-2.5 rounded-xl bg-void-800 text-xs font-semibold text-slate-300">Cancel</button>
+        <button onclick="updateAdminPin()" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-void-950 font-extrabold text-xs">Save PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Firebase Cloud Sync Setup Modal (Connects all 8 collections live on GitHub Pages) -->
+  <div id="modal-firebase-setup" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-void-900 border border-slate-800 w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">☁️ Firebase Cloud Sync Setup</h2>
+          <p class="text-xs text-slate-400">Sync all 8 Talevora collections live across all devices on GitHub Pages.</p>
+        </div>
+        <button onclick="closeModal('modal-firebase-setup')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-void-950 border border-slate-800 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+        <p class="font-bold text-amber-400">How to get a 100% free live database in 2 minutes:</p>
+        <ol class="list-decimal list-inside space-y-1 text-slate-400">
+          <li>Open <span class="text-white font-mono">console.firebase.google.com</span> and create a free project.</li>
+          <li>Enable <strong>Authentication → Anonymous</strong> and <strong>Firestore Database</strong> (start in test mode).</li>
+          <li>In <strong>Project Settings → Your Apps (Web)</strong>, copy your <code class="text-amber-300">firebaseConfig</code> JSON and paste it below.</li>
+        </ol>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Paste Firebase Config JSON</label>
+        <textarea id="firebase-config-textarea" rows="6" placeholder='{"apiKey":"AIza...","authDomain":"your-app.firebaseapp.com","projectId":"your-app","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 font-mono text-xs text-slate-200 focus:outline-none focus:border-amber-500"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button onclick="disconnectFirebaseConfig()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-semibold">
+          Reset to Demo Mode
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('modal-firebase-setup')" class="px-4 py-2.5 rounded-xl bg-void-800 text-xs font-semibold text-slate-300">Close</button>
+          <button onclick="saveAndConnectFirebase()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-void-950 font-extrabold text-xs">
+            Connect &amp; Sync All 8 Collections
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Custom Confirmation / Feedback Input Modal -->
+  <div id="modal-action-prompt" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-void-900 border border-slate-800 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+      <h3 id="action-modal-title" class="text-lg font-extrabold text-white">Action</h3>
+      <p id="action-modal-desc" class="text-xs text-slate-400">Details</p>
+      <textarea id="action-modal-input" rows="3" placeholder="Enter reason or editorial feedback..." class="hidden w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-slate-700 text-sm text-white"></textarea>
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-action-prompt')" class="flex-1 py-2.5 rounded-xl bg-void-800 text-xs font-semibold text-slate-300">Cancel</button>
+        <button id="action-modal-confirm-btn" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-void-950 font-extrabold text-xs">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: ALL 8 TALEVORA MODULES + FIREBASE + GEMINI    -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const GENRES = ["All", "LitRPG", "Progression Fantasy", "Enemies-to-Lovers", "Sci-Fi", "Mystery", "Romance", "Drama", "Fantasy"];
+    const STORAGE_KEY = "talevora_platform_state_v1";
+    const FB_CONFIG_KEY = "talevora_firebase_config_v1";
+    const GEMINI_KEY_STORAGE = "talevora_gemini_api_key_v1";
+
+    // All 8 Talevora Database Structures
+    const state = {
+      // 1. Stories and Chapters
+      stories: [],
+      // 2 & 3. Author Drafts & Admin Review Queues (status: 'draft' | 'pending_review' | 'approved' | 'rejected')
+      drafts: [],
+      // 4. Story Moderation and Approval Records
+      moderationLogs: [],
+      // 5. Writer Applications
+      writerApplications: [],
+      // 6. Contract Applications
+      contractApplications: [],
+      // 7. Reader Profiles
+      profile: {
+        id: "user-kaelen",
+        name: "Kaelen Vance",
+        role: "Verified Author",
+        bio: "Writing dark progression LitRPG & exploring starlit worlds on Talevora.",
+        bookmarks: ["story-astral-spire"],
+        history: []
+      },
+      // 8. Inbox Messages
+      messages: [],
+
+      // UI & Auth State
+      selectedGenre: "All",
+      searchQuery: "",
+      isAdminUnlocked: false,
+      adminPin: "2026",
+      activeReaderStoryId: null,
+      activeReaderChapterIdx: 0,
+      readerThemeIdx: 0,
+      readerFontIdx: 1,
+
+      // Cloud Sync State
+      cloudConnected: false,
+      db: null,
+      auth: null,
+      user: null,
+      appId: typeof __app_id !== "undefined" ? __app_id : "talevora-production"
+    };
+
+    // Rich Seed Data across all 8 database structures
+    function getSeedData() {
+      const now = Date.now();
+      return {
+        stories: [
+          {
+            id: "story-astral-spire",
+            title: "Sovereign of the Astral Spire",
+            genre: "LitRPG",
+            author: "Kaelen Vance",
+            contracted: true,
+            theme: "from-indigo-500 via-purple-600 to-slate-900",
+            synopsis: "When the Ninth Spire descends over Neo-Avalon, every citizen receives a Fated Class—except Kaelen Vance, who awakens a broken System glitch that lets him devour boss abilities.",
+            lore: "MC: Kaelen Vance. Class: [Null Sovereign]. System notifications appear in [brackets]. Gritty progression LitRPG.",
+            updatedAt: now - 3600000,
+            chapters: [
+              {
+                id: "ch-astral-1",
+                number: 1,
+                title: "Chapter 1: The Broken Awakening",
+                content: "Blue light flooded the cracked concrete of Sector 4 as the Spire's chime echoed across the skyline.\n\n[System Alert: Planetary Integration Complete.]\n[Scanning Soul Vessel... Anomaly Detected.]\n\nKaelen gripped the rusted railing of the rooftop as silver glyphs burned across his retinas. Around him, dozens of scavengers were cheering as golden pillars of light bestowed Blade Dancer and Iron Vanguard classes.\n\nHis notification window, however, flickered like a dying neon sign.\n\n[Class Assigned: Null Sovereign (Rank: ???)]\n[Passive Unlocked: Abyssal Gluttony — Absorb 10% of a slain elite's core attribute.]\n\nBelow the balcony, the asphalt split open, and the first Rift Hound crawled out of the dark.",
+                createdAt: now - 7200000
+              },
+              {
+                id: "ch-astral-2",
+                number: 2,
+                title: "Chapter 2: First Blood in Sector 4",
+                content: "The Rift Hound's obsidian claws sparked against the concrete as it lunged.\n\nKaelen didn't have an enchanted spear or a vanguard's shield—only a heavy iron crowbar wrapped in copper wire. He sidestepped at the last heartbeat, driving the hooked steel straight beneath the beast's jaw.\n\n[Critical Strike! You have slain Rift Hound (Lv. 3).]\n[Abyssal Gluttony triggered: +2 Agility permanently absorbed.]\n\nWarmth surged through Kaelen's veins, sharpening his vision until every falling ash flake seemed to drift in slow motion.",
+                createdAt: now - 3600000
+              }
+            ]
+          },
+          {
+            id: "story-velvet-crown",
+            title: "A Crown of Thorns & Starlight",
+            genre: "Enemies-to-Lovers",
+            author: "Lyra Thorne",
+            contracted: true,
+            theme: "from-rose-500 via-pink-600 to-purple-800",
+            synopsis: "Forced into a political truce to stop a continental war, the ruthless heir of the Sun Empire and the exiled Shadow Duchess must share a palace—while secretly plotting each other's downfall.",
+            lore: "Characters: Lady Seraphina Vale (ice magic, sharp tongue) and Crown Prince Cassian Solis (solar magic, calculating). Slow-burn tension.",
+            updatedAt: now - 5400000,
+            chapters: [
+              {
+                id: "ch-velvet-1",
+                number: 1,
+                title: "Chapter 1: Knives at the Banquet",
+                content: "Seraphina smiled over the rim of her crystal goblet, even as frost crept silently beneath the velvet tablecloth toward Prince Cassian's boots.\n\n\"You look radiant tonight, Duchess,\" Cassian murmured, leaning close enough that only she could hear the threat beneath his velvet tone. \"Almost as if you didn't burn three of my supply galleons on Tuesday.\"\n\n\"If your captains leave lanterns near oil barrels, Your Highness, that is hardly a diplomatic incident,\" she replied smoothly. \"Call it a lesson in fire safety.\"",
+                createdAt: now - 5400000
+              }
+            ]
+          },
+          {
+            id: "story-jade-meridian",
+            title: "Nine Heavens Meridian",
+            genre: "Progression Fantasy",
+            author: "Shen Wu",
+            contracted: false,
+            theme: "from-emerald-500 via-teal-700 to-slate-900",
+            synopsis: "Born with shattered spirit veins in a clan that worships sword immortals, Lin Feng discovers an ancient bronze cauldron capable of refining storm lightning into pure cultivation essence.",
+            lore: "MC: Lin Feng. Cultivation realms: Qi Condensation, Foundation Establishment, Core Formation.",
+            updatedAt: now - 9000000,
+            chapters: [
+              {
+                id: "ch-jade-1",
+                number: 1,
+                title: "Chapter 1: Thunder Over Azure Peak",
+                content: "Rain lashed the outer courtyard of the Azure Cloud Sect as Lin Feng knelt before the Elder's stone dais.\n\n\"Three years at the first layer of Qi Condensation,\" Elder Zhao sneered, tossing a wooden token into the mud. \"Tomorrow at dawn, you are reassigned to the Spirit Herb Mines.\"\n\nLin Feng picked up the muddy token without a word. Beneath his tunic, the rusted bronze cauldron pressed against his chest suddenly hummed—drinking in a stray bolt of purple lightning.",
+                createdAt: now - 9000000
+              }
+            ]
+          }
+        ],
+        drafts: [
+          {
+            id: "draft-pending-1",
+            storyId: "story-astral-spire",
+            storyTitle: "Sovereign of the Astral Spire",
+            author: "Kaelen Vance",
+            number: 3,
+            title: "Chapter 3: The Sunken Vault",
+            content: "Beneath the collapsed subway terminal of Sector 4 lay a door forged from star-iron.\n\n[Warning: Entering Uncharted Dungeon — Sunken Vault (Rank E).]\n\nKaelen adjusted his grip on the scavenged steel blade and stepped across the threshold into the violet mist.",
+            status: "pending_review",
+            feedback: "",
+            updatedAt: now - 900000
+          }
+        ],
+        moderationLogs: [
+          {
+            id: "mod-1",
+            storyTitle: "Sovereign of the Astral Spire",
+            chapterTitle: "Chapter 2: First Blood in Sector 4",
+            author: "Kaelen Vance",
+            action: "APPROVED",
+            reviewer: "Talevora Admin",
+            notes: "Clean formatting, strong LitRPG pacing, approved for front-page feed.",
+            timestamp: now - 3600000
+          }
+        ],
+        writerApplications: [
+          {
+            id: "wapp-1",
+            penName: "Aiden Mercer",
+            genres: "Sci-Fi, Cyberpunk Mystery",
+            sample: "In New Kowloon, memories are sold by the megabyte—and Detective Mercer just bought a dead man's final ten seconds.",
+            status: "pending",
+            submittedAt: now - 4200000
+          }
+        ],
+        contractApplications: [
+          {
+            id: "capp-1",
+            storyId: "story-jade-meridian",
+            storyTitle: "Nine Heavens Meridian",
+            author: "Shen Wu",
+            tier: "Exclusive Digital Publishing",
+            notes: "Updating 5 chapters weekly; 150-chapter Arc 1 outline complete.",
+            status: "pending",
+            submittedAt: now - 2500000
+          }
+        ],
+        messages: [
+          {
+            id: "msg-1",
+            from: "Talevora Editorial Board",
+            to: "Kaelen Vance",
+            subject: "Welcome to Talevora Publishing Studio",
+            body: "Your verified author workspace is active. Submit chapters to the Review Queue anytime or publish directly via the Admin Board.",
+            unread: true,
+            timestamp: now - 10000000
+          }
+        ]
+      };
+    }
+
+    // ---------------------------------------------------------
+    // 1. PERSISTENCE ENGINE (LOCAL STORAGE + OPTIONAL FIREBASE)
+    // ---------------------------------------------------------
+    function loadLocalState() {
+      try {
+        const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+        if (savedKey) {
+          document.getElementById("gemini-api-key-input").value = savedKey;
+        }
+
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.assign(state, parsed);
+          return;
+        }
+      } catch (e) {
+        console.warn("Local load fallback:", e);
+      }
+      const seed = getSeedData();
+      Object.assign(state, seed);
+      saveLocalState();
+    }
+
+    function saveLocalState() {
+      try {
+        const snapshot = {
+          stories: state.stories,
+          drafts: state.drafts,
+          moderationLogs: state.moderationLogs,
+          writerApplications: state.writerApplications,
+          contractApplications: state.contractApplications,
+          profile: state.profile,
+          messages: state.messages,
+          adminPin: state.adminPin
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (e) {
+        console.warn("Local save warning:", e);
+      }
+    }
+
+    window.saveLocalApiKey = function (val) {
+      localStorage.setItem(GEMINI_KEY_STORAGE, val.trim());
+      showToast("Gemini API key saved in browser.", "success");
+    };
+
+    // Sync a specific collection item to Firestore when Cloud Sync is connected
+    async function syncDocToCloud(collectionName, docId, dataObj) {
+      saveLocalState();
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          const ref = doc(state.db, "artifacts", state.appId, "public", "data", collectionName, docId);
+          await setDoc(ref, dataObj);
+        } catch (err) {
+          console.warn(`Cloud sync warning (${collectionName}):`, err);
+        }
+      }
+    }
+
+    async function deleteDocFromCloud(collectionName, docId) {
+      saveLocalState();
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          const ref = doc(state.db, "artifacts", state.appId, "public", "data", collectionName, docId);
+          await deleteDoc(ref);
+        } catch (err) {
+          console.warn(`Cloud delete warning (${collectionName}):`, err);
+        }
+      }
+    }
+
+    // Initialize Firebase either from runtime environment or user-saved config
+    async function initFirebaseIfAvailable() {
+      let configObj = null;
+
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        try {
+          configObj = JSON.parse(__firebase_config);
+        } catch (e) {}
+      } else {
+        const savedFb = localStorage.getItem(FB_CONFIG_KEY);
+        if (savedFb) {
+          try {
+            configObj = JSON.parse(savedFb);
+            document.getElementById("firebase-config-textarea").value = savedFb;
+          } catch (e) {}
+        }
+      }
+
+      if (!configObj || !configObj.apiKey) {
+        updateCloudBadge(false);
+        return;
+      }
+
+      try {
+        if (getApps().length > 0) {
+          await Promise.all(getApps().map((a) => deleteApp(a)));
+        }
+        const app = initializeApp(configObj);
+        state.auth = getAuth(app);
+        state.db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(state.auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(state.auth);
+        }
+
+        state.user = state.auth.currentUser;
+        if (!state.user) throw new Error("Auth failed");
+
+        state.cloudConnected = true;
+        updateCloudBadge(true);
+
+        // Attach live listeners to all 8 Talevora collections
+        attachCollectionListener("talevora_stories", (items) => {
+          if (items.length > 0) {
+            state.stories = items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            refreshAllViews();
+          } else {
+            // Seed initial stories to cloud if empty
+            state.stories.forEach((s) => syncDocToCloud("talevora_stories", s.id, s));
+          }
+        });
+
+        attachCollectionListener("talevora_drafts", (items) => {
+          state.drafts = items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          refreshAllViews();
+        });
+
+        attachCollectionListener("talevora_moderation_records", (items) => {
+          state.moderationLogs = items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          refreshAllViews();
+        });
+
+        attachCollectionListener("talevora_writer_applications", (items) => {
+          state.writerApplications = items.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+          refreshAllViews();
+        });
+
+        attachCollectionListener("talevora_contract_applications", (items) => {
+          state.contractApplications = items.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+          refreshAllViews();
+        });
+
+        attachCollectionListener("talevora_inbox_messages", (items) => {
+          if (items.length > 0) {
+            state.messages = items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            refreshAllViews();
+          }
+        });
+
+        // Sync Reader Profile doc
+        const profRef = doc(state.db, "artifacts", state.appId, "public", "data", "talevora_profiles", state.profile.id);
+        const profSnap = await getDoc(profRef);
+        if (profSnap.exists()) {
+          state.profile = { ...state.profile, ...profSnap.data() };
+          refreshAllViews();
+        } else {
+          await setDoc(profRef, state.profile);
+        }
+      } catch (err) {
+        console.error("Firebase connection error:", err);
+        state.cloudConnected = false;
+        updateCloudBadge(false);
+        showToast("Could not connect Firebase config—running in Demo Mode.", "error");
+      }
+    }
+
+    function attachCollectionListener(colName, callback) {
+      const colRef = collection(state.db, "artifacts", state.appId, "public", "data", colName);
+      onSnapshot(
+        colRef,
+        (snap) => {
+          const arr = [];
+          snap.forEach((d) => arr.push(d.data()));
+          callback(arr);
+        },
+        (err) => console.warn(`Listener error on ${colName}:`, err)
+      );
+    }
+
+    function updateCloudBadge(connected) {
+      const dot = document.getElementById("cloud-dot");
+      const label = document.getElementById("cloud-label");
+      const adminBadge = document.getElementById("admin-db-mode-badge");
+      if (connected) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        label.textContent = "Cloud Synced";
+        if (adminBadge) adminBadge.textContent = "Firebase Live (8 Collections)";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        label.textContent = "Demo Mode";
+        if (adminBadge) adminBadge.textContent = "Local Demo Mode";
+      }
+    }
+
+    window.openFirebaseSetupModal = function () {
+      document.getElementById("modal-firebase-setup").classList.remove("hidden");
+    };
+
+    window.saveAndConnectFirebase = async function () {
+      const raw = document.getElementById("firebase-config-textarea").value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          throw new Error("Missing apiKey or projectId");
+        }
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
+        closeModal("modal-firebase-setup");
+        showToast("Connecting to Firebase Firestore...", "info");
+        await initFirebaseIfAvailable();
+        if (state.cloudConnected) {
+          showToast("All 8 Talevora collections synced live to Firebase!", "success");
+        }
+      } catch (e) {
+        showToast("Invalid Firebase JSON object. Check quotes and braces.", "error");
+      }
+    };
+
+    window.disconnectFirebaseConfig = function () {
+      localStorage.removeItem(FB_CONFIG_KEY);
+      state.cloudConnected = false;
+      updateCloudBadge(false);
+      closeModal("modal-firebase-setup");
+      showToast("Switched back to Local Demo Mode.", "info");
+    };
+
+    // ---------------------------------------------------------
+    // 2. NAVIGATION & PORTAL SWITCHING
+    // ---------------------------------------------------------
+    window.switchPortal = function (portal) {
+      if (portal === "admin" && !state.isAdminUnlocked) {
+        openAdminGate();
+        return;
+      }
+
+      const portals = ["reader", "author", "inbox", "profile", "admin"];
+      portals.forEach((p) => {
+        const el = document.getElementById(`portal-${p}`);
+        const dBtn = document.getElementById(`desk-nav-${p}`);
+        const mBtn = document.getElementById(`mob-nav-${p}`);
+
+        if (p === portal) {
+          el.classList.remove("hidden");
+          if (dBtn) {
+            dBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-void-950 transition flex items-center gap-1.5";
+          }
+          if (mBtn) {
+            mBtn.classList.remove("text-slate-400");
+            mBtn.classList.add("text-amber-400");
+          }
+        } else {
+          el.classList.add("hidden");
+          if (dBtn) {
+            dBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5";
+          }
+          if (mBtn) {
+            mBtn.classList.remove("text-amber-400");
+            mBtn.classList.add("text-slate-400");
+          }
+        }
+      });
+
+      refreshAllViews();
+    };
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.add("hidden");
+    };
+
+    window.showToast = function (msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
+        error: "bg-rose-950/95 border-rose-500/50 text-rose-200",
+        info: "bg-void-800/95 border-amber-500/40 text-amber-100"
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    };
+
+    function openActionPrompt({ title, desc, showInput = false, placeholder = "", confirmText = "Confirm", confirmColor = "bg-amber-500 text-void-950", onConfirm }) {
+      document.getElementById("action-modal-title").textContent = title;
+      document.getElementById("action-modal-desc").textContent = desc;
+      const inputEl = document.getElementById("action-modal-input");
+      inputEl.value = "";
+      inputEl.placeholder = placeholder;
+      if (showInput) {
+        inputEl.classList.remove("hidden");
+      } else {
+        inputEl.classList.add("hidden");
+      }
+
+      const btn = document.getElementById("action-modal-confirm-btn");
+      btn.textContent = confirmText;
+      btn.className = `flex-1 py-2.5 rounded-xl font-extrabold text-xs ${confirmColor}`;
+      btn.onclick = () => {
+        const val = inputEl.value.trim();
+        closeModal("modal-action-prompt");
+        onConfirm(val);
+      };
+
+      document.getElementById("modal-action-prompt").classList.remove("hidden");
+    }
+
+    // ---------------------------------------------------------
+    // 3. MODULE 1: READER PORTAL (STORIES & CHAPTERS)
+    // ---------------------------------------------------------
+    function renderReaderPortal() {
+      // Genre pills
+      const pillsEl = document.getElementById("reader-genre-pills");
+      pillsEl.innerHTML = GENRES.map((g) => {
+        const active = state.selectedGenre === g;
+        return `<button onclick="selectReaderGenre('${g}')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+          active ? "bg-amber-500 text-void-950 shadow-md shadow-amber-500/20" : "bg-void-900 text-slate-300 border border-slate-800 hover:text-white"
+        }">${g}</button>`;
+      }).join("");
+
+      const filtered = state.stories.filter((s) => {
+        const matchG = state.selectedGenre === "All" || s.genre === state.selectedGenre;
+        const q = state.searchQuery;
+        const matchQ =
+          !q ||
+          s.title.toLowerCase().includes(q) ||
+          s.author.toLowerCase().includes(q) ||
+          s.genre.toLowerCase().includes(q) ||
+          s.synopsis.toLowerCase().includes(q);
+        return matchG && matchQ;
+      });
+
+      document.getElementById("reader-section-title").textContent = state.selectedGenre === "All" ? "All Published Stories" : `${state.selectedGenre} Series`;
+      document.getElementById("reader-story-count").textContent = `${filtered.length} ${filtered.length === 1 ? "series" : "series"}`;
+
+      const grid = document.getElementById("reader-stories-grid");
+      const empty = document.getElementById("reader-empty-state");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered
+        .map((s) => {
+          const chs = s.chapters || [];
+          const isBookmarked = (state.profile.bookmarks || []).includes(s.id);
+          return `
+            <article class="group rounded-3xl bg-void-900 border border-slate-800 hover:border-amber-500/50 overflow-hidden flex flex-col shadow-lg transition hover:-translate-y-0.5">
+              <div onclick="openStoryModal('${s.id}')" class="cursor-pointer h-36 bg-gradient-to-br ${s.theme || "from-amber-500 via-orange-600 to-rose-700"} p-5 flex flex-col justify-between relative">
+                <div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition"></div>
+                <div class="relative z-10 flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md text-white text-[11px] font-bold">${esc(s.genre)}</span>
+                  <div class="flex items-center gap-1.5">
+                    ${s.contracted ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-void-950 text-[10px] font-extrabold">★ Contract</span>` : ""}
+                    <span class="px-2.5 py-1 rounded-full bg-black/40 text-amber-200 text-[11px] font-semibold">${chs.length} Chs</span>
+                  </div>
+                </div>
+                <h3 class="relative z-10 text-lg font-extrabold text-white leading-snug line-clamp-2 drop-shadow">${esc(s.title)}</h3>
+              </div>
+
+              <div class="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span>by <strong class="text-slate-200">${esc(s.author)}</strong></span>
+                    <button onclick="toggleBookmark('${s.id}')" class="text-xs font-semibold ${isBookmarked ? "text-amber-400" : "text-slate-500 hover:text-slate-300"}">
+                      ${isBookmarked ? "🔖 Saved" : "＋ Bookmark"}
+                    </button>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-300 line-clamp-3 leading-relaxed mb-4">${esc(s.synopsis)}</p>
+                </div>
+
+                <div class="flex items-center gap-2 pt-3 border-t border-slate-800">
+                  <button onclick="${chs.length > 0 ? `openReader('${s.id}', 0)` : `openStoryModal('${s.id}')`}" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-xs sm:text-sm transition">
+                    ${chs.length > 0 ? "Read Chapter 1" : "View Series"}
+                  </button>
+                  <button onclick="openStoryModal('${s.id}')" class="py-2.5 px-3 rounded-xl bg-void-800 hover:bg-void-700 text-slate-200 text-xs font-semibold">
+                    Chapters
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    window.selectReaderGenre = function (g) {
+      state.selectedGenre = g;
+      renderReaderPortal();
+    };
+
+    window.handleReaderSearch = function (val) {
+      state.searchQuery = val.trim().toLowerCase();
+      renderReaderPortal();
+    };
+
+    window.resetReaderFilters = function () {
+      state.selectedGenre = "All";
+      state.searchQuery = "";
+      document.getElementById("reader-search-input").value = "";
+      renderReaderPortal();
+    };
+
+    window.openStoryModal = function (storyId) {
+      const s = state.stories.find((item) => item.id === storyId);
+      if (!s) return;
+
+      document.getElementById("detail-banner").className = `relative p-6 sm:p-8 bg-gradient-to-br ${s.theme || "from-amber-500 via-orange-600 to-rose-700"}`;
+      document.getElementById("detail-genre").textContent = s.genre;
+      const cBadge = document.getElementById("detail-contract-badge");
+      if (s.contracted) cBadge.classList.remove("hidden");
+      else cBadge.classList.add("hidden");
+
+      document.getElementById("detail-title").textContent = s.title;
+      document.getElementById("detail-author").textContent = `by ${s.author}`;
+      document.getElementById("detail-synopsis").textContent = s.synopsis;
+
+      const chs = (s.chapters || []).slice().sort((a, b) => a.number - b.number);
+      document.getElementById("detail-ch-count").textContent = `${chs.length} Chapters`;
+
+      const readBtn = document.getElementById("detail-read-first-btn");
+      readBtn.onclick = () => {
+        closeModal("modal-story-detail");
+        if (chs.length > 0) openReader(s.id, 0);
+        else showToast("No published chapters yet.", "info");
+      };
+
+      const bmBtn = document.getElementById("detail-bookmark-btn");
+      const updateBmBtn = () => {
+        const saved = (state.profile.bookmarks || []).includes(s.id);
+        bmBtn.textContent = saved ? "🔖 Bookmarked" : "＋ Bookmark";
+      };
+      updateBmBtn();
+      bmBtn.onclick = () => {
+        toggleBookmark(s.id);
+        updateBmBtn();
+      };
+
+      const listEl = document.getElementById("detail-chapters-container");
+      if (chs.length === 0) {
+        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-void-950 border border-slate-800 text-xs text-slate-400 text-center">No chapters published yet.</div>`;
+      } else {
+        listEl.innerHTML = chs
+          .map(
+            (c, idx) => `
+            <button onclick="closeModal('modal-story-detail'); openReader('${s.id}', ${idx})" class="w-full p-3.5 rounded-2xl bg-void-950 hover:bg-void-800 border border-slate-800 flex items-center justify-between gap-2 text-left transition">
+              <div class="truncate">
+                <span class="text-xs font-bold text-amber-400 mr-2">Ch. ${c.number}</span>
+                <span class="text-sm font-semibold text-white">${esc(c.title)}</span>
+              </div>
+              <span class="text-xs text-slate-400 shrink-0">Read →</span>
+            </button>
+          `
+          )
+          .join("");
+      }
+
+      document.getElementById("modal-story-detail").classList.remove("hidden");
+    };
+
+    window.openReader = function (storyId, chIndex) {
+      const s = state.stories.find((item) => item.id === storyId);
+      if (!s || !s.chapters || s.chapters.length === 0) return;
+
+      s.chapters.sort((a, b) => a.number - b.number);
+      state.activeReaderStoryId = storyId;
+      state.activeReaderChapterIdx = Math.max(0, Math.min(chIndex, s.chapters.length - 1));
+
+      renderReaderChapter();
+      document.getElementById("modal-chapter-reader").classList.remove("hidden");
+      document.getElementById("reader-scroll-body").scrollTop = 0;
+    };
+
+    function renderReaderChapter() {
+      const s = state.stories.find((item) => item.id === state.activeReaderStoryId);
+      if (!s) return;
+      const ch = s.chapters[state.activeReaderChapterIdx];
+      if (!ch) return;
+
+      // Record in Reader Profile reading history
+      if (!Array.isArray(state.profile.history)) state.profile.history = [];
+      state.profile.history = state.profile.history.filter((h) => h.storyId !== s.id);
+      state.profile.history.unshift({
+        storyId: s.id,
+        storyTitle: s.title,
+        chapterTitle: ch.title,
+        chapterIndex: state.activeReaderChapterIdx,
+        readAt: Date.now()
+      });
+      state.profile.history = state.profile.history.slice(0, 12);
+      syncDocToCloud("talevora_profiles", state.profile.id, state.profile);
+
+      document.getElementById("reader-top-series").textContent = s.title;
+      document.getElementById("reader-top-chapter").textContent = ch.title;
+      document.getElementById("reader-body-badge").textContent = `Chapter ${ch.number} of ${s.chapters.length}`;
+      document.getElementById("reader-body-title").textContent = ch.title;
+
+      const paras = ch.content.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+      document.getElementById("reader-body-paragraphs").innerHTML = paras.map((p) => `<p>${esc(p)}</p>`).join("");
+
+      document.getElementById("reader-btn-prev").disabled = state.activeReaderChapterIdx <= 0;
+      document.getElementById("reader-btn-next").disabled = state.activeReaderChapterIdx >= s.chapters.length - 1;
+
+      document.getElementById("reader-toc-items").innerHTML = s.chapters
+        .map(
+          (item, i) => `
+          <button onclick="stateJumpChapter(${i})" class="px-3 py-2 rounded-xl text-left text-xs truncate ${
+            i === state.activeReaderChapterIdx ? "bg-amber-500 text-void-950 font-bold" : "bg-current/5 hover:bg-current/10"
+          }">
+            Ch. ${item.number}: ${esc(item.title)}
+          </button>
+        `
+        )
+        .join("");
+    }
+
+    window.stepReaderChapter = function (delta) {
+      const s = state.stories.find((item) => item.id === state.activeReaderStoryId);
+      if (!s) return;
+      const next = state.activeReaderChapterIdx + delta;
+      if (next >= 0 && next < s.chapters.length) {
+        state.activeReaderChapterIdx = next;
+        renderReaderChapter();
+        document.getElementById("reader-scroll-body").scrollTop = 0;
+      }
+    };
+
+    window.stateJumpChapter = function (idx) {
+      state.activeReaderChapterIdx = idx;
+      renderReaderChapter();
+      document.getElementById("reader-toc-box").classList.add("hidden");
+      document.getElementById("reader-scroll-body").scrollTop = 0;
+    };
+
+    window.cycleReaderTheme = function () {
+      const el = document.getElementById("modal-chapter-reader");
+      const themes = ["reader-dark", "reader-sepia", "reader-light"];
+      el.classList.remove(...themes);
+      state.readerThemeIdx = (state.readerThemeIdx + 1) % themes.length;
+      el.classList.add(themes[state.readerThemeIdx]);
+    };
+
+    window.cycleReaderFont = function () {
+      const el = document.getElementById("reader-body-paragraphs");
+      const sizes = ["text-sm sm:text-base", "text-base sm:text-lg", "text-lg sm:text-xl", "text-xl sm:text-2xl"];
+      sizes.forEach((s) => s.split(" ").forEach((c) => el.classList.remove(c)));
+      state.readerFontIdx = (state.readerFontIdx + 1) % sizes.length;
+      sizes[state.readerFontIdx].split(" ").forEach((c) => el.classList.add(c));
+    };
+
+    window.toggleBookmark = function (storyId) {
+      if (!Array.isArray(state.profile.bookmarks)) state.profile.bookmarks = [];
+      const exists = state.profile.bookmarks.includes(storyId);
+      if (exists) {
+        state.profile.bookmarks = state.profile.bookmarks.filter((id) => id !== storyId);
+        showToast("Removed from bookmarks.", "info");
+      } else {
+        state.profile.bookmarks.push(storyId);
+        showToast("Bookmarked series!", "success");
+      }
+      syncDocToCloud("talevora_profiles", state.profile.id, state.profile);
+      refreshAllViews();
+    };
+
+    // ---------------------------------------------------------
+    // 4. MODULE 2: AUTHOR STUDIO & GEMINI AI DRAFTER
+    // ---------------------------------------------------------
+    function renderAuthorStudio() {
+      document.getElementById("author-pen-display").textContent = state.profile.name;
+      document.getElementById("author-status-pill").textContent = state.profile.role;
+
+      const select = document.getElementById("studio-series-select");
+      const prev = select.value;
+      select.innerHTML = state.stories
+        .map((s) => `<option value="${s.id}">${esc(s.title)} (${esc(s.genre)})</option>`)
+        .join("");
+      if (prev && state.stories.some((s) => s.id === prev)) {
+        select.value = prev;
+      }
+      onStudioSeriesChange();
+
+      // Drafts count & list
+      document.getElementById("author-drafts-count").textContent = state.drafts.length;
+      const draftsList = document.getElementById("author-drafts-list");
+      if (state.drafts.length === 0) {
+        draftsList.innerHTML = `<div class="p-8 rounded-3xl bg-void-900 border border-slate-800 text-center text-xs text-slate-400">No saved drafts yet. Draft a chapter in the AI Editor and click Save Draft or Submit to Review Queue!</div>`;
+      } else {
+        draftsList.innerHTML = state.drafts
+          .map((d) => {
+            const badgeMap = {
+              draft: "bg-slate-700 text-slate-200",
+              pending_review: "bg-amber-500/20 text-amber-300 border border-amber-500/30",
+              approved: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30",
+              rejected: "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+            };
+            const labelMap = {
+              draft: "Saved Draft",
+              pending_review: "In Admin Review Queue",
+              approved: "Approved & Published",
+              rejected: "Revisions Requested"
+            };
+            return `
+              <div class="p-5 rounded-3xl bg-void-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeMap[d.status] || badgeMap.draft}">${labelMap[d.status] || d.status}</span>
+                    <span class="text-xs text-slate-400">${esc(d.storyTitle)} • Ch. ${d.number}</span>
+                  </div>
+                  <h3 class="text-base font-bold text-white">${esc(d.title)}</h3>
+                  ${d.feedback ? `<p class="text-xs text-rose-300 bg-rose-950/50 border border-rose-500/20 px-3 py-1.5 rounded-xl mt-1">Admin Note: ${esc(d.feedback)}</p>` : ""}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="loadDraftToEditor('${d.id}')" class="px-3.5 py-2 rounded-xl bg-void-800 hover:bg-void-700 text-xs font-bold text-slate-200">
+                    Open in Editor
+                  </button>
+                  <button onclick="deleteDraft('${d.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // Author contracts list
+      document.getElementById("author-contracts-count").textContent = state.contractApplications.length;
+      const cList = document.getElementById("author-contracts-list");
+      if (state.contractApplications.length === 0) {
+        cList.innerHTML = `<div class="p-8 rounded-3xl bg-void-900 border border-slate-800 text-center text-xs text-slate-400">No contract applications submitted yet. Click "Apply for Book Contract" above to apply!</div>`;
+      } else {
+        cList.innerHTML = state.contractApplications
+          .map(
+            (c) => `
+            <div class="p-5 rounded-3xl bg-void-900 border border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${
+                    c.status === "approved" ? "bg-emerald-500/20 text-emerald-300" : c.status === "declined" ? "bg-rose-500/20 text-rose-300" : "bg-amber-500/20 text-amber-300"
+                  }">${esc(c.status)}</span>
+                  <span class="text-xs text-slate-400">${esc(c.tier)}</span>
+                </div>
+                <h3 class="text-base font-bold text-white mt-1">${esc(c.storyTitle)}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${esc(c.notes)}</p>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+
+    window.switchAuthorTab = function (tab) {
+      ["editor", "series", "drafts", "contracts"].forEach((t) => {
+        const panel = document.getElementById(`author-tab-${t}`);
+        const btn = document.getElementById(`auth-tab-btn-${t}`);
+        if (t === tab) {
+          panel.classList.remove("hidden");
+          btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-void-950 whitespace-nowrap";
+        } else {
+          panel.classList.add("hidden");
+          btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap";
+        }
+      });
+    };
+
+    window.onStudioSeriesChange = function () {
+      const sId = document.getElementById("studio-series-select").value;
+      const s = state.stories.find((item) => item.id === sId);
+      if (!s) return;
+      document.getElementById("studio-genre-select").value = s.genre;
+      document.getElementById("studio-lore-input").value = s.lore || "";
+      if (!document.getElementById("draft-editing-id").value) {
+        document.getElementById("draft-chapter-num").value = (s.chapters ? s.chapters.length : 0) + 1;
+      }
+    };
+
+    window.createNewSeries = async function () {
+      const title = document.getElementById("new-series-title").value.trim();
+      const genre = document.getElementById("new-series-genre").value;
+      const theme = document.getElementById("new-series-theme").value;
+      const synopsis = document.getElementById("new-series-synopsis").value.trim();
+      const lore = document.getElementById("new-series-lore").value.trim();
+
+      if (!title || !synopsis) {
+        showToast("Enter a series title and synopsis.", "error");
+        return;
+      }
+
+      const newStory = {
+        id: "story-" + Date.now(),
+        title,
+        genre,
+        author: state.profile.name,
+        contracted: false,
+        theme,
+        synopsis,
+        lore,
+        chapters: [],
+        updatedAt: Date.now()
+      };
+
+      state.stories.unshift(newStory);
+      await syncDocToCloud("talevora_stories", newStory.id, newStory);
+
+      document.getElementById("new-series-title").value = "";
+      document.getElementById("new-series-synopsis").value = "";
+      document.getElementById("new-series-lore").value = "";
+
+      refreshAllViews();
+      document.getElementById("studio-series-select").value = newStory.id;
+      onStudioSeriesChange();
+      switchAuthorTab("editor");
+      showToast(`Series "${title}" created!`, "success");
+    };
+
+    window.saveAuthorDraft = async function (status) {
+      const storyId = document.getElementById("studio-series-select").value;
+      const story = state.stories.find((s) => s.id === storyId);
+      if (!story) {
+        showToast("Create or select a story series first.", "error");
+        return;
+      }
+
+      const num = parseInt(document.getElementById("draft-chapter-num").value, 10) || 1;
+      const title = document.getElementById("draft-chapter-title").value.trim();
+      const content = document.getElementById("draft-chapter-content").value.trim();
+      const existingId = document.getElementById("draft-editing-id").value;
+
+      if (!title || !content) {
+        showToast("Enter both a Chapter Title and Content.", "error");
+        return;
+      }
+
+      const draftObj = {
+        id: existingId || "draft-" + Date.now(),
+        storyId: story.id,
+        storyTitle: story.title,
+        author: state.profile.name,
+        number: num,
+        title,
+        content,
+        status,
+        feedback: "",
+        updatedAt: Date.now()
+      };
+
+      const idx = state.drafts.findIndex((d) => d.id === draftObj.id);
+      if (idx >= 0) state.drafts[idx] = draftObj;
+      else state.drafts.unshift(draftObj);
+
+      await syncDocToCloud("talevora_drafts", draftObj.id, draftObj);
+      clearDraftEditor();
+      refreshAllViews();
+
+      if (status === "pending_review") {
+        showToast("Chapter submitted to the Admin Review Queue!", "success");
+        switchAuthorTab("drafts");
+      } else {
+        showToast("Draft saved to your Author Studio.", "success");
+      }
+    };
+
+    window.loadDraftToEditor = function (draftId) {
+      const d = state.drafts.find((item) => item.id === draftId);
+      if (!d) return;
+      document.getElementById("studio-series-select").value = d.storyId;
+      document.getElementById("draft-editing-id").value = d.id;
+      document.getElementById("draft-chapter-num").value = d.number;
+      document.getElementById("draft-chapter-title").value = d.title;
+      document.getElementById("draft-chapter-content").value = d.content;
+      updateDraftWordCount();
+      switchAuthorTab("editor");
+      showToast("Draft loaded into editor.", "info");
+    };
+
+    window.deleteDraft = async function (draftId) {
+      state.drafts = state.drafts.filter((d) => d.id !== draftId);
+      await deleteDocFromCloud("talevora_drafts", draftId);
+      refreshAllViews();
+      showToast("Draft deleted.", "info");
+    };
+
+    window.clearDraftEditor = function () {
+      document.getElementById("draft-editing-id").value = "";
+      document.getElementById("draft-chapter-title").value = "";
+      document.getElementById("draft-chapter-content").value = "";
+      updateDraftWordCount();
+      onStudioSeriesChange();
+    };
+
+    window.updateDraftWordCount = function () {
+      const words = countWords(document.getElementById("draft-chapter-content").value);
+      document.getElementById("draft-word-badge").textContent = `${words.toLocaleString()} words`;
+    };
+
+    // ---------------------------------------------------------
+    // 5. GEMINI AI GENERATOR (WORKS IN PREVIEW & GITHUB PAGES)
+    // ---------------------------------------------------------
+    async function requestGeminiGeneration(systemInstruction, userPrompt) {
+      const userKey = document.getElementById("gemini-api-key-input").value.trim();
+      const apiKey = userKey || "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`API ${res.status}`);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty response");
+          return text;
+        } catch (err) {
+          if (i === delays.length) throw err;
+          await new Promise((r) => setTimeout(r, delays[i]));
+        }
+      }
+    }
+
+    window.draftWithGemini = async function () {
+      const sId = document.getElementById("studio-series-select").value;
+      const story = state.stories.find((s) => s.id === sId);
+      const genre = document.getElementById("studio-genre-select").value;
+      const lore = document.getElementById("studio-lore-input").value.trim();
+      const beats = document.getElementById("studio-prompt-input").value.trim();
+      const tone = document.getElementById("studio-tone-select").value;
+      const length = document.getElementById("studio-length-select").value;
+      const num = document.getElementById("draft-chapter-num").value || 1;
+
+      if (!beats) {
+        showToast("Enter chapter scene beats first!", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-gemini-draft");
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳ Drafting with Gemini AI...";
+
+      try {
+        const sys = `You are a bestselling serialized fiction author for Talevora.
+Genre: ${genre}. Tone: ${tone}. Target Length: ${length}.
+Output format:
+Line 1: TITLE: <Compelling Chapter Title>
+Line 2+: Vivid, immersive chapter prose separated by blank lines between paragraphs. No markdown bold/italics asterisks.`;
+
+        const usr = `Series: ${story ? story.title : "Original Series"}
+World Lore: ${lore || "None"}
+Chapter Number: ${num}
+Scene Beats: ${beats}`;
+
+        const raw = await requestGeminiGeneration(sys, usr);
+        const lines = raw.split("\n");
+        let title = `Chapter ${num}: Untold Horizon`;
+        let start = 0;
+        if (lines[0] && lines[0].toUpperCase().startsWith("TITLE:")) {
+          title = lines[0].replace(/^TITLE:\s*/i, "").trim();
+          start = 1;
+        }
+        document.getElementById("draft-chapter-title").value = title;
+        document.getElementById("draft-chapter-content").value = lines.slice(start).join("\n").trim();
+        updateDraftWordCount();
+        showToast("Chapter drafted! Review and submit to Admin Queue.", "success");
+      } catch (err) {
+        showToast("Gemini call failed. Paste your free Google AI Studio key in the API Key box.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    };
+
+    // ---------------------------------------------------------
+    // 6. MODULES 3, 4, 5, 6: ADMIN BOARD (QUEUE, MODERATION, APPS)
+    // ---------------------------------------------------------
+    window.openAdminGate = function () {
+      if (state.isAdminUnlocked) {
+        switchPortal("admin");
+        return;
+      }
+      document.getElementById("admin-pin-field").value = "";
+      document.getElementById("modal-admin-gate").classList.remove("hidden");
+      setTimeout(() => document.getElementById("admin-pin-field").focus(), 80);
+    };
+
+    window.checkAdminPin = function () {
+      const val = document.getElementById("admin-pin-field").value.trim();
+      if (val === state.adminPin) {
+        state.isAdminUnlocked = true;
+        closeModal("modal-admin-gate");
+        switchPortal("admin");
+        showToast("Talevora Admin Board unlocked!", "success");
+      } else {
+        showToast("Incorrect PIN (Default is 2026).", "error");
+      }
+    };
+
+    window.lockAdminBoard = function () {
+      state.isAdminUnlocked = false;
+      switchPortal("reader");
+      showToast("Admin Board locked.", "info");
+    };
+
+    window.openChangePinModal = function () {
+      document.getElementById("new-pin-field").value = "";
+      document.getElementById("modal-change-pin").classList.remove("hidden");
+    };
+
+    window.updateAdminPin = function () {
+      const p = document.getElementById("new-pin-field").value.trim();
+      if (p.length < 4) {
+        showToast("PIN must be at least 4 characters.", "error");
+        return;
+      }
+      state.adminPin = p;
+      saveLocalState();
+      closeModal("modal-change-pin");
+      showToast("Admin PIN updated.", "success");
+    };
+
+    window.switchAdminModule = function (mod) {
+      ["queue", "direct", "catalog", "writers", "contracts", "audit", "messages"].forEach((m) => {
+        const panel = document.getElementById(`admin-mod-${m}`);
+        const btn = document.getElementById(`adm-tab-${m}`);
+        if (m === mod) {
+          panel.classList.remove("hidden");
+          btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-void-950 whitespace-nowrap";
+        } else {
+          panel.classList.add("hidden");
+          btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-void-800 text-slate-300 hover:text-white whitespace-nowrap";
+        }
+      });
+    };
+
+    function renderAdminBoard() {
+      const pendingDrafts = state.drafts.filter((d) => d.status === "pending_review");
+      const pendingWriters = state.writerApplications.filter((w) => w.status === "pending");
+      const pendingContracts = state.contractApplications.filter((c) => c.status === "pending");
+
+      const totalChapters = state.stories.reduce((acc, s) => acc + (s.chapters ? s.chapters.length : 0), 0);
+      document.getElementById("admin-stat-stories").textContent = `${state.stories.length} / ${totalChapters}`;
+      document.getElementById("admin-stat-queue").textContent = pendingDrafts.length;
+      document.getElementById("admin-stat-apps").textContent = pendingWriters.length + pendingContracts.length;
+      document.getElementById("admin-stat-logs").textContent = state.moderationLogs.length;
+
+      document.getElementById("adm-badge-queue").textContent = pendingDrafts.length;
+      document.getElementById("adm-badge-writers").textContent = pendingWriters.length;
+      document.getElementById("adm-badge-contracts").textContent = pendingContracts.length;
+
+      // Render 1: Admin Review Queue
+      const qList = document.getElementById("admin-queue-list");
+      if (pendingDrafts.length === 0) {
+        qList.innerHTML = `<div class="p-8 rounded-3xl bg-void-900 border border-slate-800 text-center text-xs sm:text-sm text-slate-400">🎉 Review queue is clear! All submitted chapters have been processed.</div>`;
+      } else {
+        qList.innerHTML = pendingDrafts
+          .map(
+            (d) => `
+            <div class="p-5 rounded-3xl bg-void-900 border border-amber-500/30 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300">Pending Editorial Review</span>
+                  <h3 class="text-lg font-extrabold text-white mt-1">${esc(d.title)}</h3>
+                  <p class="text-xs text-slate-400">Series: <strong class="text-slate-200">${esc(d.storyTitle)}</strong> • Ch. ${d.number} • by ${esc(d.author)}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="approveQueuedDraft('${d.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-void-950 font-extrabold text-xs">
+                    ✓ Approve &amp; Publish
+                  </button>
+                  <button onclick="rejectQueuedDraft('${d.id}')" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs">
+                    ✕ Request Revisions
+                  </button>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-void-950 border border-slate-800 text-xs sm:text-sm font-serif text-slate-300 max-h-48 overflow-y-auto whitespace-pre-line">
+                ${esc(d.content)}
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      // Render 2: Direct Publish Series Dropdown
+      const directSel = document.getElementById("admin-direct-series");
+      const curDirect = directSel.value;
+      directSel.innerHTML = state.stories.map((s) => `<option value="${s.id}">${esc(s.title)} (${esc(s.genre)})</option>`).join("");
+      if (curDirect && state.stories.some((s) => s.id === curDirect)) directSel.value = curDirect;
+      onAdminDirectSeriesChange();
+
+      // Render 3: Stories Catalog & Chapter Moderation
+      const catList = document.getElementById("admin-catalog-list");
+      catList.innerHTML = state.stories
+        .map((s) => {
+          const chs = (s.chapters || []).slice().sort((a, b) => a.number - b.number);
+          return `
+            <div class="p-5 rounded-3xl bg-void-900 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400">${esc(s.genre)}</span>
+                  <h3 class="text-base font-extrabold text-white mt-1">${esc(s.title)} <span class="text-xs font-normal text-slate-400">by ${esc(s.author)}</span></h3>
+                </div>
+                <button onclick="adminDeleteStory('${s.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-bold">
+                  Delete Series
+                </button>
+              </div>
+              <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                ${
+                  chs.length === 0
+                    ? `<p class="text-xs text-slate-500">No published chapters.</p>`
+                    : chs
+                        .map(
+                          (c) => `
+                        <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-void-950 border border-slate-800">
+                          <span class="text-xs sm:text-sm text-slate-200 truncate"><strong class="text-amber-400">Ch. ${c.number}:</strong> ${esc(c.title)}</span>
+                          <button onclick="adminUnpublishChapter('${s.id}', '${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-semibold text-rose-300 shrink-0">
+                            Unpublish / Flag
+                          </button>
+                        </div>
+                      `
+                        )
+                        .join("")
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      // Render 4: Writer Applications
+      const wList = document.getElementById("admin-writers-list");
+      wList.innerHTML =
+        state.writerApplications.length === 0
+          ? `<div class="p-8 rounded-3xl bg-void-900 border border-slate-800 text-center text-xs text-slate-400">No writer applications yet.</div>`
+          : state.writerApplications
+              .map(
+                (w) => `
+                <div class="p-5 rounded-3xl bg-void-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${
+                        w.status === "approved" ? "bg-emerald-500/20 text-emerald-300" : w.status === "declined" ? "bg-rose-500/20 text-rose-300" : "bg-amber-500/20 text-amber-300"
+                      }">${esc(w.status)}</span>
+                      <span class="text-xs text-slate-400">${esc(w.genres)}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white">${esc(w.penName)}</h3>
+                    <p class="text-xs text-slate-300 italic">"${esc(w.sample)}"</p>
+                  </div>
+                  ${
+                    w.status === "pending"
+                      ? `<div class="flex gap-2 shrink-0">
+                          <button onclick="decideWriterApp('${w.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-void-950 font-extrabold text-xs">Approve Writer</button>
+                          <button onclick="decideWriterApp('${w.id}', 'declined')" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-300 font-bold text-xs">Decline</button>
+                        </div>`
+                      : ""
+                  }
+                </div>
+              `
+              )
+              .join("");
+
+      // Render 5: Contract Applications
+      const conList = document.getElementById("admin-contracts-list");
+      conList.innerHTML =
+        state.contractApplications.length === 0
+          ? `<div class="p-8 rounded-3xl bg-void-900 border border-slate-800 text-center text-xs text-slate-400">No contract applications yet.</div>`
+          : state.contractApplications
+              .map(
+                (c) => `
+                <div class="p-5 rounded-3xl bg-void-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${
+                        c.status === "approved" ? "bg-emerald-500/20 text-emerald-300" : c.status === "declined" ? "bg-rose-500/20 text-rose-300" : "bg-amber-500/20 text-amber-300"
+                      }">${esc(c.status)}</span>
+                      <span class="text-xs text-amber-400 font-semibold">${esc(c.tier)}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white">${esc(c.storyTitle)} <span class="text-xs font-normal text-slate-400">by ${esc(c.author)}</span></h3>
+                    <p class="text-xs text-slate-300">${esc(c.notes)}</p>
+                  </div>
+                  ${
+                    c.status === "pending"
+                      ? `<div class="flex gap-2 shrink-0">
+                          <button onclick="decideContractApp('${c.id}', 'approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-void-950 font-extrabold text-xs">Grant Contract</button>
+                          <button onclick="decideContractApp('${c.id}', 'declined')" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-300 font-bold text-xs">Decline</button>
+                        </div>`
+                      : ""
+                  }
+                </div>
+              `
+              )
+              .join("");
+
+      // Render 6: Story Moderation & Approval Records
+      const auditList = document.getElementById("admin-audit-list");
+      auditList.innerHTML =
+        state.moderationLogs.length === 0
+          ? `<div class="p-8 rounded-3xl bg-void-900 border border-slate-800 text-center text-xs text-slate-400">No moderation records yet.</div>`
+          : state.moderationLogs
+              .map(
+                (log) => `
+                <div class="p-4 rounded-2xl bg-void-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+                        log.action === "APPROVED" ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"
+                      }">${esc(log.action)}</span>
+                      <span class="text-xs font-bold text-white">${esc(log.storyTitle)} — ${esc(log.chapterTitle)}</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">${esc(log.notes)}</p>
+                  </div>
+                  <span class="text-[11px] text-slate-500 shrink-0">${new Date(log.timestamp).toLocaleString()}</span>
+                </div>
+              `
+              )
+              .join("");
+    }
+
+    window.approveQueuedDraft = async function (draftId) {
+      const d = state.drafts.find((item) => item.id === draftId);
+      if (!d) return;
+      const story = state.stories.find((s) => s.id === d.storyId);
+      if (!story) {
+        showToast("Target series not found.", "error");
+        return;
+      }
+
+      if (!Array.isArray(story.chapters)) story.chapters = [];
+      story.chapters.push({
+        id: "ch-" + Date.now(),
+        number: d.number,
+        title: d.title,
+        content: d.content,
+        createdAt: Date.now()
+      });
+      story.chapters.sort((a, b) => a.number - b.number);
+      story.updatedAt = Date.now();
+      await syncDocToCloud("talevora_stories", story.id, story);
+
+      d.status = "approved";
+      d.updatedAt = Date.now();
+      await syncDocToCloud("talevora_drafts", d.id, d);
+
+      await recordModerationAction(story.title, d.title, d.author, "APPROVED", "Approved from Admin Review Queue and published live.");
+      await pushInboxMessage("Talevora Editorial Board", d.author, `Chapter Approved: ${d.title}`, `Great news! "${d.title}" for "${story.title}" has been approved and is now live for readers.`);
+
+      refreshAllViews();
+      showToast(`Published "${d.title}" to ${story.title}!`, "success");
+    };
+
+    window.rejectQueuedDraft = function (draftId) {
+      const d = state.drafts.find((item) => item.id === draftId);
+      if (!d) return;
+
+      openActionPrompt({
+        title: "Request Chapter Revisions",
+        desc: `Send editorial feedback to ${d.author} for "${d.title}":`,
+        showInput: true,
+        placeholder: "e.g., Tighten the pacing in the opening scene and fix formatting...",
+        confirmText: "Send Revision Notice",
+        confirmColor: "bg-rose-500 text-white",
+        onConfirm: async (notes) => {
+          const reason = notes || "Please polish formatting and resubmit.";
+          d.status = "rejected";
+          d.feedback = reason;
+          d.updatedAt = Date.now();
+          await syncDocToCloud("talevora_drafts", d.id, d);
+
+          await recordModerationAction(d.storyTitle, d.title, d.author, "REVISIONS_REQUESTED", reason);
+          await pushInboxMessage("Talevora Editorial Board", d.author, `Revisions Requested: ${d.title}`, `Your submission "${d.title}" needs minor edits before publishing: ${reason}`);
+
+          refreshAllViews();
+          showToast("Revision request sent to author.", "info");
+        }
+      });
+    };
+
+    window.onAdminDirectSeriesChange = function () {
+      const sId = document.getElementById("admin-direct-series").value;
+      const s = state.stories.find((item) => item.id === sId);
+      if (s) {
+        document.getElementById("admin-direct-num").value = (s.chapters ? s.chapters.length : 0) + 1;
+      }
+    };
+
+    window.adminDirectGenerate = async function () {
+      const sId = document.getElementById("admin-direct-series").value;
+      const story = state.stories.find((s) => s.id === sId);
+      const prompt = document.getElementById("admin-direct-prompt").value.trim();
+      const num = document.getElementById("admin-direct-num").value || 1;
+      if (!prompt) {
+        showToast("Enter a prompt for Gemini first.", "error");
+        return;
+      }
+      const btn = document.getElementById("btn-admin-direct-ai");
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳ Generating...";
+      try {
+        const sys = `You are a bestselling web novel author. Genre: ${story ? story.genre : "Fantasy"}. Output Line 1: TITLE: <Title>, Line 2+: Full chapter prose separated by blank lines.`;
+        const raw = await requestGeminiGeneration(sys, `Series: ${story ? story.title : ""}\nLore: ${story ? story.lore : ""}\nChapter ${num} Beats: ${prompt}`);
+        const lines = raw.split("\n");
+        let title = `Chapter ${num}: New Dawn`;
+        let start = 0;
+        if (lines[0] && lines[0].toUpperCase().startsWith("TITLE:")) {
+          title = lines[0].replace(/^TITLE:\s*/i, "").trim();
+          start = 1;
+        }
+        document.getElementById("admin-direct-title").value = title;
+        document.getElementById("admin-direct-content").value = lines.slice(start).join("\n").trim();
+        showToast("Chapter generated! Ready to publish.", "success");
+      } catch (e) {
+        showToast("Generation error. Check Gemini API key in Author Studio.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    };
+
+    window.adminDirectPublish = async function () {
+      const sId = document.getElementById("admin-direct-series").value;
+      const story = state.stories.find((s) => s.id === sId);
+      if (!story) return;
+      const num = parseInt(document.getElementById("admin-direct-num").value, 10) || 1;
+      const title = document.getElementById("admin-direct-title").value.trim();
+      const content = document.getElementById("admin-direct-content").value.trim();
+      if (!title || !content) {
+        showToast("Enter chapter title and content.", "error");
+        return;
+      }
+
+      if (!Array.isArray(story.chapters)) story.chapters = [];
+      story.chapters.push({
+        id: "ch-" + Date.now(),
+        number: num,
+        title,
+        content,
+        createdAt: Date.now()
+      });
+      story.chapters.sort((a, b) => a.number - b.number);
+      story.updatedAt = Date.now();
+      await syncDocToCloud("talevora_stories", story.id, story);
+      await recordModerationAction(story.title, title, story.author, "APPROVED", "Direct Admin publication.");
+
+      document.getElementById("admin-direct-title").value = "";
+      document.getElementById("admin-direct-content").value = "";
+      refreshAllViews();
+      showToast(`Published "${title}" live!`, "success");
+    };
+
+    window.adminUnpublishChapter = function (storyId, chapterId) {
+      const story = state.stories.find((s) => s.id === storyId);
+      if (!story) return;
+      const ch = (story.chapters || []).find((c) => c.id === chapterId);
+      if (!ch) return;
+
+      openActionPrompt({
+        title: "Unpublish & Flag Chapter",
+        desc: `Remove "${ch.title}" from public view and log moderation reason:`,
+        showInput: true,
+        placeholder: "Reason for unpublishing...",
+        confirmText: "Unpublish Chapter",
+        confirmColor: "bg-rose-500 text-white",
+        onConfirm: async (reason) => {
+          story.chapters = story.chapters.filter((c) => c.id !== chapterId);
+          await syncDocToCloud("talevora_stories", story.id, story);
+          await recordModerationAction(story.title, ch.title, story.author, "UNPUBLISHED", reason || "Removed by Admin moderation.");
+          refreshAllViews();
+          showToast("Chapter unpublished and logged.", "info");
+        }
+      });
+    };
+
+    window.adminDeleteStory = function (storyId) {
+      const story = state.stories.find((s) => s.id === storyId);
+      if (!story) return;
+      openActionPrompt({
+        title: "Delete Entire Series?",
+        desc: `Permanently delete "${story.title}" and all its chapters?`,
+        showInput: false,
+        confirmText: "Delete Series",
+        confirmColor: "bg-rose-500 text-white",
+        onConfirm: async () => {
+          state.stories = state.stories.filter((s) => s.id !== storyId);
+          await deleteDocFromCloud("talevora_stories", storyId);
+          refreshAllViews();
+          showToast("Series deleted.", "info");
+        }
+      });
+    };
+
+    async function recordModerationAction(storyTitle, chapterTitle, author, action, notes) {
+      const log = {
+        id: "mod-" + Date.now(),
+        storyTitle,
+        chapterTitle,
+        author,
+        action,
+        reviewer: "Talevora Admin",
+        notes,
+        timestamp: Date.now()
+      };
+      state.moderationLogs.unshift(log);
+      await syncDocToCloud("talevora_moderation_records", log.id, log);
+    }
+
+    // ---------------------------------------------------------
+    // 7. MODULES 5 & 6: WRITER & CONTRACT APPLICATIONS
+    // ---------------------------------------------------------
+    window.openWriterAppModal = function () {
+      document.getElementById("wapp-pen-name").value = state.profile.name;
+      document.getElementById("modal-writer-app").classList.remove("hidden");
+    };
+
+    window.submitWriterApplication = async function () {
+      const penName = document.getElementById("wapp-pen-name").value.trim();
+      const genres = document.getElementById("wapp-genres").value.trim();
+      const sample = document.getElementById("wapp-sample").value.trim();
+      if (!penName || !genres || !sample) {
+        showToast("Please complete all fields in the Writer Application.", "error");
+        return;
+      }
+
+      const appObj = {
+        id: "wapp-" + Date.now(),
+        penName,
+        genres,
+        sample,
+        status: "pending",
+        submittedAt: Date.now()
+      };
+      state.writerApplications.unshift(appObj);
+      await syncDocToCloud("talevora_writer_applications", appObj.id, appObj);
+      closeModal("modal-writer-app");
+      refreshAllViews();
+      showToast("Writer application submitted to the Admin Board!", "success");
+    };
+
+    window.decideWriterApp = async function (appId, decision) {
+      const appObj = state.writerApplications.find((w) => w.id === appId);
+      if (!appObj) return;
+      appObj.status = decision;
+      await syncDocToCloud("talevora_writer_applications", appObj.id, appObj);
+
+      if (decision === "approved" && appObj.penName === state.profile.name) {
+        state.profile.role = "Verified Author";
+        await syncDocToCloud("talevora_profiles", state.profile.id, state.profile);
+      }
+
+      await pushInboxMessage(
+        "Talevora Creator Relations",
+        appObj.penName,
+        `Writer Application ${decision === "approved" ? "Approved!" : "Update"}`,
+        decision === "approved"
+          ? `Congratulations ${appObj.penName}! Your Verified Writer status on Talevora is now active.`
+          : `Thank you for applying to Talevora. Please submit an expanded writing sample in 30 days.`
+      );
+
+      refreshAllViews();
+      showToast(`Writer application ${decision}.`, "success");
+    };
+
+    window.openContractAppModal = function () {
+      const sel = document.getElementById("capp-series-select");
+      sel.innerHTML = state.stories.map((s) => `<option value="${s.id}">${esc(s.title)}</option>`).join("");
+      document.getElementById("modal-contract-app").classList.remove("hidden");
+    };
+
+    window.submitContractApplication = async function () {
+      const sId = document.getElementById("capp-series-select").value;
+      const story = state.stories.find((s) => s.id === sId);
+      const tier = document.getElementById("capp-tier").value;
+      const notes = document.getElementById("capp-notes").value.trim();
+
+      if (!story || !notes) {
+        showToast("Select a series and enter your release schedule.", "error");
+        return;
+      }
+
+      const cObj = {
+        id: "capp-" + Date.now(),
+        storyId: story.id,
+        storyTitle: story.title,
+        author: state.profile.name,
+        tier,
+        notes,
+        status: "pending",
+        submittedAt: Date.now()
+      };
+      state.contractApplications.unshift(cObj);
+      await syncDocToCloud("talevora_contract_applications", cObj.id, cObj);
+      closeModal("modal-contract-app");
+      refreshAllViews();
+      showToast("Contract application submitted for Admin review!", "success");
+    };
+
+    window.decideContractApp = async function (cId, decision) {
+      const cObj = state.contractApplications.find((c) => c.id === cId);
+      if (!cObj) return;
+      cObj.status = decision;
+      await syncDocToCloud("talevora_contract_applications", cObj.id, cObj);
+
+      if (decision === "approved") {
+        const story = state.stories.find((s) => s.id === cObj.storyId);
+        if (story) {
+          story.contracted = true;
+          await syncDocToCloud("talevora_stories", story.id, story);
+        }
+      }
+
+      await pushInboxMessage(
+        "Talevora Contracts & Rights",
+        cObj.author,
+        `Contract Offer ${decision === "approved" ? "Granted" : "Declined"}: ${cObj.storyTitle}`,
+        decision === "approved"
+          ? `Your series "${cObj.storyTitle}" has been awarded an official ${cObj.tier} contract badge on Talevora!`
+          : `Your contract application for "${cObj.storyTitle}" was not approved at this time. Keep publishing chapters to qualify!`
+      );
+
+      refreshAllViews();
+      showToast(`Contract application ${decision}.`, "success");
+    };
+
+    // ---------------------------------------------------------
+    // 8. MODULES 7 & 8: READER PROFILES & INBOX MESSAGES
+    // ---------------------------------------------------------
+    function renderProfilePortal() {
+      const p = state.profile;
+      document.getElementById("profile-avatar").textContent = (p.name || "T").charAt(0).toUpperCase();
+      document.getElementById("profile-name-display").textContent = p.name;
+      document.getElementById("profile-role-badge").textContent = p.role;
+      document.getElementById("profile-bio-display").textContent = p.bio;
+
+      const bms = (p.bookmarks || []).map((id) => state.stories.find((s) => s.id === id)).filter(Boolean);
+      document.getElementById("profile-bookmarks-count").textContent = bms.length;
+      document.getElementById("profile-bookmarks-list").innerHTML =
+        bms.length === 0
+          ? `<p class="text-xs text-slate-500">No bookmarked series yet.</p>`
+          : bms
+              .map(
+                (s) => `
+                <div onclick="openStoryModal('${s.id}')" class="cursor-pointer p-3 rounded-2xl bg-void-950 hover:bg-void-800 border border-slate-800 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-white">${esc(s.title)}</div>
+                    <div class="text-[11px] text-slate-400">${esc(s.genre)} • ${(s.chapters || []).length} Chs</div>
+                  </div>
+                  <span class="text-xs text-amber-400">Open →</span>
+                </div>
+              `
+              )
+              .join("");
+
+      const hist = p.history || [];
+      document.getElementById("profile-history-list").innerHTML =
+        hist.length === 0
+          ? `<p class="text-xs text-slate-500">Start reading any chapter to track your progress here.</p>`
+          : hist
+              .map(
+                (h) => `
+                <div onclick="openReader('${h.storyId}', ${h.chapterIndex})" class="cursor-pointer p-3 rounded-2xl bg-void-950 hover:bg-void-800 border border-slate-800 flex items-center justify-between">
+                  <div class="truncate pr-2">
+                    <div class="text-xs font-bold text-white truncate">${esc(h.storyTitle)}</div>
+                    <div class="text-[11px] text-amber-400 truncate">Last read: ${esc(h.chapterTitle)}</div>
+                  </div>
+                  <span class="text-xs text-slate-400 shrink-0">Resume →</span>
+                </div>
+              `
+              )
+              .join("");
+    }
+
+    window.openEditProfileModal = function () {
+      document.getElementById("edit-prof-name").value = state.profile.name;
+      document.getElementById("edit-prof-bio").value = state.profile.bio;
+      document.getElementById("modal-edit-profile").classList.remove("hidden");
+    };
+
+    window.saveProfileChanges = async function () {
+      const name = document.getElementById("edit-prof-name").value.trim();
+      const bio = document.getElementById("edit-prof-bio").value.trim();
+      if (!name) return;
+      state.profile.name = name;
+      state.profile.bio = bio;
+      await syncDocToCloud("talevora_profiles", state.profile.id, state.profile);
+      closeModal("modal-edit-profile");
+      refreshAllViews();
+      showToast("Profile updated!", "success");
+    };
+
+    function renderInboxPortal() {
+      const list = document.getElementById("inbox-messages-list");
+      if (state.messages.length === 0) {
+        list.innerHTML = `<div class="p-8 rounded-3xl bg-void-900 border border-slate-800 text-center text-xs text-slate-400">No messages in your Inbox yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.messages
+        .map(
+          (m) => `
+          <div onclick="markMessageRead('${m.id}')" class="cursor-pointer p-5 rounded-3xl bg-void-900 border ${
+            m.unread ? "border-amber-500/50" : "border-slate-800"
+          } space-y-1.5 transition">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                ${m.unread ? `<span class="w-2 h-2 rounded-full bg-amber-400"></span>` : ""}
+                <span class="text-xs font-bold text-amber-400">${esc(m.from)}</span>
+                <span class="text-[11px] text-slate-500">→ ${esc(m.to)}</span>
+              </div>
+              <span class="text-[11px] text-slate-500">${new Date(m.timestamp).toLocaleDateString()}</span>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-white">${esc(m.subject)}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${esc(m.body)}</p>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    window.markMessageRead = async function (msgId) {
+      const m = state.messages.find((item) => item.id === msgId);
+      if (m && m.unread) {
+        m.unread = false;
+        await syncDocToCloud("talevora_inbox_messages", m.id, m);
+        refreshAllViews();
+      }
+    };
+
+    async function pushInboxMessage(from, to, subject, body) {
+      const msg = {
+        id: "msg-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        from,
+        to,
+        subject,
+        body,
+        unread: true,
+        timestamp: Date.now()
+      };
+      state.messages.unshift(msg);
+      await syncDocToCloud("talevora_inbox_messages", msg.id, msg);
+    }
+
+    window.openComposeMessageModal = function () {
+      document.getElementById("user-msg-subject").value = "";
+      document.getElementById("user-msg-body").value = "";
+      document.getElementById("modal-compose-msg").classList.remove("hidden");
+    };
+
+    window.sendUserInboxMessage = async function () {
+      const sub = document.getElementById("user-msg-subject").value.trim();
+      const body = document.getElementById("user-msg-body").value.trim();
+      if (!sub || !body) {
+        showToast("Enter a subject and message.", "error");
+        return;
+      }
+      await pushInboxMessage(state.profile.name, "Talevora Admin Board", sub, body);
+      closeModal("modal-compose-msg");
+      refreshAllViews();
+      showToast("Message sent to Talevora Admin Board!", "success");
+    };
+
+    window.sendAdminDispatch = async function () {
+      const to = document.getElementById("admin-msg-recipient").value.trim();
+      const sub = document.getElementById("admin-msg-subject").value.trim();
+      const body = document.getElementById("admin-msg-body").value.trim();
+      if (!to || !sub || !body) {
+        showToast("Fill out recipient, subject, and message body.", "error");
+        return;
+      }
+      await pushInboxMessage("Talevora Admin Board", to, sub, body);
+      document.getElementById("admin-msg-subject").value = "";
+      document.getElementById("admin-msg-body").value = "";
+      refreshAllViews();
+      showToast(`Dispatched message to ${to}!`, "success");
+    };
+
+    // ---------------------------------------------------------
+    // 9. FULL JSON BACKUP EXPORT & IMPORT
+    // ---------------------------------------------------------
+    window.exportAllDataJson = function () {
+      const payload = {
+        platform: "Talevora",
+        exportedAt: new Date().toISOString(),
+        stories: state.stories,
+        drafts: state.drafts,
+        moderationLogs: state.moderationLogs,
+        writerApplications: state.writerApplications,
+        contractApplications: state.contractApplications,
+        profile: state.profile,
+        messages: state.messages
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `talevora-full-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Exported all 8 Talevora collections to JSON!", "success");
+    };
+
+    window.importAllDataJson = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.stories)) {
+            state.stories = data.stories;
+            for (const s of state.stories) await syncDocToCloud("talevora_stories", s.id, s);
+          }
+          if (Array.isArray(data.drafts)) {
+            state.drafts = data.drafts;
+            for (const d of state.drafts) await syncDocToCloud("talevora_drafts", d.id, d);
+          }
+          if (Array.isArray(data.moderationLogs)) {
+            state.moderationLogs = data.moderationLogs;
+            for (const m of state.moderationLogs) await syncDocToCloud("talevora_moderation_records", m.id, m);
+          }
+          if (Array.isArray(data.writerApplications)) {
+            state.writerApplications = data.writerApplications;
+            for (const w of state.writerApplications) await syncDocToCloud("talevora_writer_applications", w.id, w);
+          }
+          if (Array.isArray(data.contractApplications)) {
+            state.contractApplications = data.contractApplications;
+            for (const c of state.contractApplications) await syncDocToCloud("talevora_contract_applications", c.id, c);
+          }
+          if (Array.isArray(data.messages)) {
+            state.messages = data.messages;
+            for (const msg of state.messages) await syncDocToCloud("talevora_inbox_messages", msg.id, msg);
+          }
+          saveLocalState();
+          refreshAllViews();
+          showToast("Backup restored across all collections!", "success");
+        } catch (err) {
+          showToast("Invalid JSON backup file.", "error");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    };
+
+    // ---------------------------------------------------------
+    // 10. GLOBAL REFRESH & UTILITIES
+    // ---------------------------------------------------------
+    function refreshAllViews() {
+      renderReaderPortal();
+      renderAuthorStudio();
+      renderInboxPortal();
+      renderProfilePortal();
+      if (state.isAdminUnlocked) {
+        renderAdminBoard();
+      }
+
+      // Update Nav Notification Badges
+      const unreadCount = state.messages.filter((m) => m.unread).length;
+      const pendingQueue = state.drafts.filter((d) => d.status === "pending_review").length;
+
+      ["desk-inbox-badge", "mob-inbox-badge"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (unreadCount > 0) {
+          el.textContent = unreadCount;
+          el.classList.remove("hidden");
+        } else {
+          el.classList.add("hidden");
+        }
+      });
+
+      ["desk-queue-badge", "mob-queue-badge"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (pendingQueue > 0) {
+          el.textContent = pendingQueue;
+          el.classList.remove("hidden");
+        } else {
+          el.classList.add("hidden");
+        }
+      });
+    }
+
+    function countWords(str) {
+      if (!str) return 0;
+      return str.trim().split(/\s+/).filter(Boolean).length;
+    }
+
+    function esc(str) {
+      if (str == null) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      loadLocalState();
+      refreshAllViews();
+      await initFirebaseIfAvailable();
+    });
+  </script>
+</body>
+</html>
+```
